@@ -1,0 +1,17 @@
+# Local data / exports
+*.json.bak
+exports/
+dist/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+*.swp

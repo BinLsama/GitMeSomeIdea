@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="grid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitMeSomeIdea · 作品集生成网站</title>
+<meta name="description" content="该网站用于有意向于参与策划/产品等行业的人士编写和导出自己的作品集。">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+</head>
+<body data-page="index">
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="brand-mark"></span>GitMeSomeIdea</div>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="index.html" class="active">首页介绍</a>
+      <a href="resume.html">个人简历</a>
+      <a href="stars.html">STAR 案例</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="kicker mono">PORTFOLIO BUILDER · 2026</div>
+    <h1 class="serif">把想法写成<em>作品集</em></h1>
+    <p class="hero-lead">该网站用于有意向于参与策划/产品等行业的人士编写和导出自己的作品集。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="resume.html">开始填写个人简介 →</a>
+      <a class="btn" href="stars.html">查看 STAR 案例</a>
+      <button class="btn" type="button" data-action="export-json">导出 JSON 备份</button>
+    </div>
+    <div class="hero-note">目前共有五套模板可选，输入数据仅保存至本地浏览器前端，清除缓存后自动删除</div>
+  </div>
+</section>
+
+<section class="section" id="templates">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-kicker mono">01 / THEMES</span>
+      <h2 class="serif">五套作品集平面设计模板</h2>
+    </div>
+    <p class="section-desc">点击任意模板即可切换全站视觉风格，选择会保存在本机浏览器，三个页面同步生效。版式语言参考极简艺术展与平面设计作品集，适配不同行业的产品 / 策划方向。</p>
+    <div class="tpl-grid">
+      <button class="tpl-card" type="button" data-theme-pick="grid">
+        <span class="tpl-thumb" data-tpl="grid"></span>
+        <span class="tpl-top"><span class="tpl-name">秩序网格</span><span class="tpl-check">使用中</span></span>
+        <span class="tpl-desc">橄榄绿 / 米白 · 方格矩阵<br>产品 / 系统策划</span>
+      </button>
+      <button class="tpl-card" type="button" data-theme-pick="editorial">
+        <span class="tpl-thumb" data-tpl="editorial"></span>
+        <span class="tpl-top"><span class="tpl-name">编辑画册</span><span class="tpl-check">使用中</span></span>
+        <span class="tpl-desc">深绿 / 暖黄 · 大图块<br>内容 / 品牌策划</span>
+      </button>
+      <button class="tpl-card" type="button" data-theme-pick="pulse">
+        <span class="tpl-thumb" data-tpl="pulse"></span>
+        <span class="tpl-top"><span class="tpl-name">创意脉冲</span><span class="tpl-check">使用中</span></span>
+        <span class="tpl-desc">荧光绿 / 黑白 · 线框编号<br>游戏 / 创意策划</span>
+      </button>
+      <button class="tpl-card" type="button" data-theme-pick="sunrise">
+        <span class="tpl-thumb" data-tpl="sunrise"></span>
+        <span class="tpl-top"><span class="tpl-name">柔和展陈</span><span class="tpl-check">使用中</span></span>
+        <span class="tpl-desc">暖橙 / 雾蓝 · 大圆留白<br>活动策划 / 策展执行</span>
+      </button>
+      <button class="tpl-card" type="button" data-theme-pick="mono">
+        <span class="tpl-thumb" data-tpl="mono"></span>
+        <span class="tpl-top"><span class="tpl-name">极简提案</span><span class="tpl-check">使用中</span></span>
+        <span class="tpl-desc">灰橄榄 / 白细线 · 衬线<br>实施顾问 / 项目交付</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-kicker mono">02 / WORKFLOW</span>
+      <h2 class="serif">三步完成你的作品集</h2>
+    </div>
+    <p class="section-desc">按自己的节奏填写，每一步都会即时保存在当前浏览器里，随时可以导出备份或打印成品。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n mono">STEP 01</div>
+        <h3 class="serif">填写个人简介</h3>
+        <p>称呼、联系方式、通讯地址、个人技能与个人经历，右侧同步生成简历预览。</p>
+      </div>
+      <div class="step">
+        <div class="step-n mono">STEP 02</div>
+        <h3 class="serif">编写 STAR 案例</h3>
+        <p>选择项目起止时间、五档成效自评，按 S / T / A / R 提示词填写，最多导入 10 张凭证图。</p>
+      </div>
+      <div class="step">
+        <div class="step-n mono">STEP 03</div>
+        <h3 class="serif">预览与导出</h3>
+        <p>打印另存为 PDF（目标 ≤20MB）或导出 JSON 备份，数据不会离开你的浏览器。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-kicker mono">03 / PRIVACY</span>
+      <h2 class="serif">数据与隐私</h2>
+    </div>
+    <div class="privacy-box">
+      <div class="privacy-copy">
+        <h3 class="serif">数据与隐私说明</h3>
+        <ol class="privacy-list">
+          <li>所有资料保存在浏览器 IndexedDB（数据库名 <span class="mono">gitmesomeidea</span>）；点击「清空本地数据」或在浏览器中清除「Cookie 及其他站点数据」即自动删除。导出的 JSON / PDF 文件由你自行保管。</li>
+          <li>本网站仅作个人学习交流使用，谨慎输入个人隐私内容，妥善处理个人资料。</li>
+          <li>禁止上传违反国家法律法规以及反动色情暴力等内容。</li>
+          <li>该网站使用生成式人工智能协助完成，如有bug请反馈开发者。</li>
+        </ol>
+      </div>
+      <div class="privacy-actions">
+        <button class="btn btn-sm" type="button" data-action="export-json">导出 JSON</button>
+        <button class="btn btn-sm" type="button" data-action="import-json">导入 JSON</button>
+        <button class="btn btn-sm" type="button" data-action="restore-sample">恢复示例数据</button>
+        <button class="btn btn-sm btn-danger" type="button" data-action="clear-all">清空本地数据</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap foot">
+  <span>GitMeSomeIdea · 面向策划 / 产品行业的作品集生成网站</span>
+  <span class="mono">LOCAL FIRST · NO UPLOAD · MIT LICENSE</span>
+</footer>
+
+<script src="assets/js/schema.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/app.js"></script>
+<script>GMS.ready(function () {});</script>
+</body>
+</html>

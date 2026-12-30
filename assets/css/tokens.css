@@ -1,0 +1,174 @@
+/* GitMeSomeIdea · 5 套平面设计模板主题变量
+   只借鉴版式语言与配色节奏，装饰全部由 CSS / SVG 自绘 */
+
+:root,
+[data-theme="grid"] {
+  --bg: #EFECE0;
+  --surface: #FAF8F0;
+  --surface-alt: #E4E0D0;
+  --ink: #2E2C22;
+  --ink-soft: #6E6A59;
+  --line: #C9C3AE;
+  --accent: #5B6B45;
+  --accent-ink: #FAF8F0;
+  --accent-2: #8C704D;
+  --hero-bg: #E4E0D0;
+  --hero-ink: #2E2C22;
+  --radius: 2px;
+  --font-display: "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Consolas", "SFMono-Regular", monospace;
+  --shadow: none;
+}
+
+[data-theme="editorial"] {
+  --bg: #F7F3E8;
+  --surface: #FFFDF6;
+  --surface-alt: #E9E3D2;
+  --ink: #1F3D2B;
+  --ink-soft: #5B7060;
+  --line: #C9D0BE;
+  --accent: #1F3D2B;
+  --accent-ink: #F6D267;
+  --accent-2: #E3B23C;
+  --hero-bg: #1F3D2B;
+  --hero-ink: #F7F3E8;
+  --radius: 0px;
+  --font-display: "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Consolas", "SFMono-Regular", monospace;
+  --shadow: none;
+}
+
+[data-theme="pulse"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F3F1;
+  --ink: #141414;
+  --ink-soft: #5A605A;
+  --line: #141414;
+  --accent: #00D95A;
+  --accent-ink: #141414;
+  --accent-2: #141414;
+  --hero-bg: #141414;
+  --hero-ink: #FFFFFF;
+  --radius: 0px;
+  --font-display: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Consolas", "SFMono-Regular", monospace;
+  --shadow: none;
+}
+
+[data-theme="sunrise"] {
+  --bg: #F4EFE8;
+  --surface: #FFFDF9;
+  --surface-alt: #E8E3DC;
+  --ink: #4A3428;
+  --ink-soft: #8A7265;
+  --line: #DDD0C4;
+  --accent: #B5522E;
+  --accent-ink: #FFFDF9;
+  --accent-2: #E9A05B;
+  --hero-bg: linear-gradient(135deg, #F0C07B 0%, #E9A05B 45%, #A8B8C8 100%);
+  --hero-ink: #4A3428;
+  --radius: 18px;
+  --font-display: "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Consolas", "SFMono-Regular", monospace;
+  --shadow: none;
+}
+
+[data-theme="mono"] {
+  --bg: #E5E2D8;
+  --surface: #F4F2EB;
+  --surface-alt: #D6D3C7;
+  --ink: #3D3E36;
+  --ink-soft: #747568;
+  --line: #B7B5A8;
+  --accent: #5E6253;
+  --accent-ink: #F4F2EB;
+  --accent-2: #8B8F7C;
+  --hero-bg: #606358;
+  --hero-ink: #F4F2EB;
+  --radius: 2px;
+  --font-display: Georgia, "Songti SC", "Noto Serif SC", serif;
+  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Consolas", "SFMono-Regular", monospace;
+  --shadow: none;
+}
+
+/* 主题装饰：仅作用于 hero 与卡片角标 */
+.hero { position: relative; overflow: hidden; }
+.hero::before,
+.hero::after { content: ""; position: absolute; pointer-events: none; }
+
+[data-theme="grid"] .hero::before {
+  width: 220px; height: 220px; right: -40px; top: -40px;
+  background:
+    linear-gradient(90deg, var(--accent) 25%, transparent 25%) 0 0 / 55px 55px,
+    linear-gradient(var(--accent) 25%, transparent 25%) 0 0 / 55px 55px;
+  opacity: 0.22;
+}
+[data-theme="grid"] .hero::after {
+  width: 74px; height: 74px; border-radius: 50%; right: 56px; bottom: 34px;
+  background: var(--accent-2); opacity: 0.85;
+}
+
+[data-theme="editorial"] .hero::before {
+  width: 34%; height: 100%; right: 0; top: 0;
+  background: var(--accent-2); opacity: 0.92;
+}
+[data-theme="editorial"] .hero::after {
+  width: 2px; height: 72%; right: 12%; top: 14%;
+  background: var(--hero-ink); opacity: 0.5;
+}
+
+[data-theme="pulse"] .hero::before {
+  inset: 20px 20px 20px 20px; border: 1.5px solid var(--accent);
+}
+[data-theme="pulse"] .hero::after {
+  width: 120px; height: 120px; right: 10%; top: 14%;
+  border: 2px solid var(--accent); border-radius: 50%;
+}
+
+[data-theme="sunrise"] .hero::before {
+  width: 340px; height: 340px; border-radius: 50%;
+  right: -80px; top: -120px; background: rgba(255, 253, 249, 0.45);
+}
+[data-theme="sunrise"] .hero::after {
+  width: 180px; height: 180px; border-radius: 50%;
+  right: 120px; bottom: -90px; border: 1px solid rgba(74, 52, 40, 0.28);
+}
+
+[data-theme="mono"] .hero::before {
+  inset: 18px; border: 1px solid rgba(244, 242, 235, 0.55);
+}
+[data-theme="mono"] .hero::after {
+  width: 160px; height: 1px; right: 12%; top: 50%;
+  background: rgba(244, 242, 235, 0.8);
+}
+
+/* 模板切换卡片自身的缩略视觉 */
+.tpl-thumb { height: 68px; position: relative; overflow: hidden; border: 1px solid var(--line); }
+.tpl-thumb[data-tpl="grid"] { background: #EFECE0; }
+.tpl-thumb[data-tpl="grid"]::before {
+  content: ""; position: absolute; inset: 10px 10px auto 10px; height: 34px;
+  background: linear-gradient(90deg, #5B6B45 0 22%, transparent 22% 30%, #8C704D 30% 52%, transparent 52% 60%, #5B6B45 60% 82%, transparent 82%);
+}
+.tpl-thumb[data-tpl="editorial"] { background: #1F3D2B; }
+.tpl-thumb[data-tpl="editorial"]::before {
+  content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 38%; background: #F6D267;
+}
+.tpl-thumb[data-tpl="pulse"] { background: #141414; border-color: #141414; }
+.tpl-thumb[data-tpl="pulse"]::before {
+  content: ""; position: absolute; inset: 8px; border: 2px solid #00D95A;
+}
+.tpl-thumb[data-tpl="sunrise"] { background: linear-gradient(135deg, #F0C07B, #E9A05B 45%, #A8B8C8); }
+.tpl-thumb[data-tpl="sunrise"]::before {
+  content: ""; position: absolute; width: 46px; height: 46px; border-radius: 50%;
+  right: 18px; top: 10px; background: rgba(255, 253, 249, 0.65);
+}
+.tpl-thumb[data-tpl="mono"] { background: #606358; }
+.tpl-thumb[data-tpl="mono"]::before {
+  content: ""; position: absolute; inset: 8px; border: 1px solid rgba(244, 242, 235, 0.7);
+}

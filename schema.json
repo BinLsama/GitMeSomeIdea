@@ -1,0 +1,317 @@
+{
+  "$defs": {
+    "Address": {
+      "properties": {
+        "city": {
+          "default": "",
+          "title": "City",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "title": "Address",
+      "type": "object"
+    },
+    "Contact": {
+      "properties": {
+        "email": {
+          "default": "",
+          "title": "Email",
+          "type": "string"
+        },
+        "phone": {
+          "default": "",
+          "title": "Phone",
+          "type": "string"
+        },
+        "wechat": {
+          "default": "",
+          "title": "Wechat",
+          "type": "string"
+        },
+        "website": {
+          "default": "",
+          "title": "Website",
+          "type": "string"
+        }
+      },
+      "title": "Contact",
+      "type": "object"
+    },
+    "Education": {
+      "properties": {
+        "school": {
+          "default": "",
+          "title": "School",
+          "type": "string"
+        },
+        "major": {
+          "default": "",
+          "title": "Major",
+          "type": "string"
+        },
+        "period": {
+          "default": "",
+          "title": "Period",
+          "type": "string"
+        }
+      },
+      "title": "Education",
+      "type": "object"
+    },
+    "Experience": {
+      "properties": {
+        "id": {
+          "default": "",
+          "title": "Id",
+          "type": "string"
+        },
+        "start": {
+          "default": "",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "default": "",
+          "title": "End",
+          "type": "string"
+        },
+        "org": {
+          "default": "",
+          "title": "Org",
+          "type": "string"
+        },
+        "role": {
+          "default": "",
+          "title": "Role",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "title": "Experience",
+      "type": "object"
+    },
+    "Profile": {
+      "description": "个人简历介绍（页面 2）。",
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "alias": {
+          "default": "",
+          "title": "Alias",
+          "type": "string"
+        },
+        "direction": {
+          "default": "",
+          "title": "Direction",
+          "type": "string"
+        },
+        "headline": {
+          "default": "",
+          "title": "Headline",
+          "type": "string"
+        },
+        "contact": {
+          "$ref": "#/$defs/Contact",
+          "default": {
+            "email": "",
+            "phone": "",
+            "wechat": "",
+            "website": ""
+          }
+        },
+        "address": {
+          "$ref": "#/$defs/Address",
+          "default": {
+            "city": "",
+            "detail": ""
+          }
+        },
+        "skills": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Skills",
+          "type": "array"
+        },
+        "experiences": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Experience"
+          },
+          "title": "Experiences",
+          "type": "array"
+        },
+        "education": {
+          "$ref": "#/$defs/Education",
+          "default": {
+            "school": "",
+            "major": "",
+            "period": ""
+          }
+        }
+      },
+      "title": "Profile",
+      "type": "object"
+    },
+    "Settings": {
+      "properties": {
+        "theme": {
+          "default": "grid",
+          "enum": [
+            "grid",
+            "editorial",
+            "pulse",
+            "sunrise",
+            "mono"
+          ],
+          "title": "Theme",
+          "type": "string"
+        }
+      },
+      "title": "Settings",
+      "type": "object"
+    },
+    "StarCase": {
+      "description": "STAR 案例（页面 3）。rating 为五档自我评估：1 探索尝试 … 5 可复用方法论。",
+      "properties": {
+        "id": {
+          "default": "",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "start": {
+          "default": "",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "default": "",
+          "title": "End",
+          "type": "string"
+        },
+        "rating": {
+          "default": 3,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Rating",
+          "type": "integer"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "s": {
+          "default": "",
+          "title": "S",
+          "type": "string"
+        },
+        "t": {
+          "default": "",
+          "title": "T",
+          "type": "string"
+        },
+        "a": {
+          "default": "",
+          "title": "A",
+          "type": "string"
+        },
+        "r": {
+          "default": "",
+          "title": "R",
+          "type": "string"
+        },
+        "images": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Images",
+          "type": "array"
+        }
+      },
+      "title": "StarCase",
+      "type": "object"
+    }
+  },
+  "description": "GitMeSomeIdea 作品集生成网站的数据契约：个人简历（Profile）+ STAR 案例（StarCase）。浏览器 IndexedDB 与导出 JSON 均遵循本结构。",
+  "properties": {
+    "schemaVersion": {
+      "default": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "settings": {
+      "$ref": "#/$defs/Settings",
+      "default": {
+        "theme": "grid"
+      }
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile",
+      "default": {
+        "name": "",
+        "alias": "",
+        "direction": "",
+        "headline": "",
+        "contact": {
+          "email": "",
+          "phone": "",
+          "website": "",
+          "wechat": ""
+        },
+        "address": {
+          "city": "",
+          "detail": ""
+        },
+        "skills": [],
+        "experiences": [],
+        "education": {
+          "major": "",
+          "period": "",
+          "school": ""
+        }
+      }
+    },
+    "cases": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StarCase"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "blobs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Blobs",
+      "type": "object"
+    }
+  },
+  "title": "GitMeSomeIdea Portfolio",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
