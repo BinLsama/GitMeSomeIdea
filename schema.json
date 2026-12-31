@@ -138,6 +138,29 @@
             "detail": ""
           }
         },
+        "avatar": {
+          "default": "",
+          "title": "Avatar",
+          "type": "string"
+        },
+        "photos": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Photos",
+          "type": "array"
+        },
+        "resumeStyle": {
+          "default": "classic",
+          "enum": [
+            "classic",
+            "magazine",
+            "serif"
+          ],
+          "title": "Resumestyle",
+          "type": "string"
+        },
         "skills": {
           "default": [],
           "items": {
@@ -178,6 +201,16 @@
             "mono"
           ],
           "title": "Theme",
+          "type": "string"
+        },
+        "coverStyle": {
+          "default": "minimal",
+          "enum": [
+            "minimal",
+            "editorial",
+            "vivid"
+          ],
+          "title": "Coverstyle",
           "type": "string"
         }
       },
@@ -265,7 +298,8 @@
     "settings": {
       "$ref": "#/$defs/Settings",
       "default": {
-        "theme": "grid"
+        "theme": "grid",
+        "coverStyle": "minimal"
       }
     },
     "profile": {
@@ -285,6 +319,9 @@
           "city": "",
           "detail": ""
         },
+        "avatar": "",
+        "photos": [],
+        "resumeStyle": "classic",
         "skills": [],
         "experiences": [],
         "education": {

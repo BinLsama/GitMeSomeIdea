@@ -16,7 +16,9 @@
       <a href="index.html" class="active">首页介绍</a>
       <a href="resume.html">个人简历</a>
       <a href="stars.html">STAR 案例</a>
+      <a href="swot策划案编写.html">策划案</a>
     </nav>
+    <span class="save-status mono" id="saveStatus">本地存储 · 就绪</span>
   </div>
 </header>
 
@@ -29,6 +31,7 @@
       <a class="btn btn-primary" href="resume.html">开始填写个人简介 →</a>
       <a class="btn" href="stars.html">查看 STAR 案例</a>
       <button class="btn" type="button" data-action="export-json">导出 JSON 备份</button>
+      <button class="btn" type="button" data-action="export-all">整体导出 PDF</button>
     </div>
     <div class="hero-note">目前共有五套模板可选，输入数据仅保存至本地浏览器前端，清除缓存后自动删除</div>
   </div>
@@ -40,7 +43,7 @@
       <span class="sec-kicker mono">01 / THEMES</span>
       <h2 class="serif">五套作品集平面设计模板</h2>
     </div>
-    <p class="section-desc">点击任意模板即可切换全站视觉风格，选择会保存在本机浏览器，三个页面同步生效。版式语言参考极简艺术展与平面设计作品集，适配不同行业的产品 / 策划方向。</p>
+    <p class="section-desc">点击任意模板即可切换全站视觉风格，选择会保存在本机浏览器，四个页面同步生效。版式语言参考极简艺术展与平面设计作品集，适配不同行业的产品 / 策划方向。</p>
     <div class="tpl-grid">
       <button class="tpl-card" type="button" data-theme-pick="grid">
         <span class="tpl-thumb" data-tpl="grid"></span>
@@ -65,8 +68,22 @@
       <button class="tpl-card" type="button" data-theme-pick="mono">
         <span class="tpl-thumb" data-tpl="mono"></span>
         <span class="tpl-top"><span class="tpl-name">极简提案</span><span class="tpl-check">使用中</span></span>
-        <span class="tpl-desc">灰橄榄 / 白细线 · 衬线<br>实施顾问 / 项目交付</span>
+        <span class="tpl-desc">灰橄榄 / 白细线 · 极简<br>实施顾问 / 项目交付</span>
       </button>
+    </div>
+    <div class="pc-panel" id="pageColorPanel" hidden>
+      <div class="pc-head">
+        <span class="sec-kicker mono">MONO · PAGE COLOR</span>
+        <h3 class="serif">极简提案 · 页面颜色</h3>
+        <span class="hint" id="pcHint" style="margin:0;">可选：为主色 A 与辅色 B 选色，自动生成整页配色；导出 PDF 时颜色同步。</span>
+      </div>
+      <div class="pc-presets" id="pcPresets"></div>
+      <div class="pc-custom">
+        <label>主色 A <input type="color" id="pcA" value="#606358"></label>
+        <label>辅色 B <input type="color" id="pcB" value="#8B8F7C"></label>
+        <button class="btn btn-sm" type="button" id="pcReset">恢复默认</button>
+      </div>
+      <div class="pc-scale" id="pcScale" aria-hidden="true"></div>
     </div>
   </div>
 </section>
@@ -75,14 +92,14 @@
   <div class="wrap">
     <div class="section-head">
       <span class="sec-kicker mono">02 / WORKFLOW</span>
-      <h2 class="serif">三步完成你的作品集</h2>
+      <h2 class="serif">四步完成你的作品集</h2>
     </div>
-    <p class="section-desc">按自己的节奏填写，每一步都会即时保存在当前浏览器里，随时可以导出备份或打印成品。</p>
+    <p class="section-desc">按自己的节奏填写：个人简介、STAR 案例、策划案三个编辑页加一个总导出，每一步都会即时保存在当前浏览器里，随时可以导出备份或打印成品。</p>
     <div class="steps">
       <div class="step">
         <div class="step-n mono">STEP 01</div>
         <h3 class="serif">填写个人简介</h3>
-        <p>称呼、联系方式、通讯地址、个人技能与个人经历，右侧同步生成简历预览。</p>
+        <p>称呼、联系方式、教育背景、证件照与工作照片、个人经历，支持三种版式，右侧同步生成简历预览。</p>
       </div>
       <div class="step">
         <div class="step-n mono">STEP 02</div>
@@ -91,8 +108,13 @@
       </div>
       <div class="step">
         <div class="step-n mono">STEP 03</div>
+        <h3 class="serif">快速编写策划案</h3>
+        <p>时间轴、SWOT 四格、投入与完成情况，长按模板头部拖拽排序，支持数据复盘与 XLSX 导出。</p>
+      </div>
+      <div class="step">
+        <div class="step-n mono">STEP 04</div>
         <h3 class="serif">预览与导出</h3>
-        <p>打印另存为 PDF（目标 ≤20MB）或导出 JSON 备份，数据不会离开你的浏览器。</p>
+        <p>单页或整体导出 PDF（目标 ≤20MB，三种封面样式可选），也可导出 JSON 备份，数据不会离开你的浏览器。</p>
       </div>
     </div>
   </div>
@@ -111,7 +133,7 @@
           <li>所有资料保存在浏览器 IndexedDB（数据库名 <span class="mono">gitmesomeidea</span>）；点击「清空本地数据」或在浏览器中清除「Cookie 及其他站点数据」即自动删除。导出的 JSON / PDF 文件由你自行保管。</li>
           <li>本网站仅作个人学习交流使用，谨慎输入个人隐私内容，妥善处理个人资料。</li>
           <li>禁止上传违反国家法律法规以及反动色情暴力等内容。</li>
-          <li>该网站使用生成式人工智能协助完成，如有bug请反馈开发者。</li>
+          <li>该网站使用生成式人工智能协助完成，如有 bug 请到 <a class="inline-link" href="https://github.com/BinLsama/GitMeSomeIdea/issues" target="_blank" rel="noopener">GitHub Issues</a> 反馈开发者。</li>
         </ol>
       </div>
       <div class="privacy-actions">
@@ -126,12 +148,25 @@
 
 <footer class="wrap foot">
   <span>GitMeSomeIdea · 面向策划 / 产品行业的作品集生成网站</span>
-  <span class="mono">LOCAL FIRST · NO UPLOAD · MIT LICENSE</span>
+  <span class="foot-links">
+    <a href="https://github.com/BinLsama/GitMeSomeIdea" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"></use></svg>GitHub 仓库</a>
+    <a href="https://github.com/BinLsama/GitMeSomeIdea/issues" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>问题反馈</a>
+    <span class="mono">LOCAL FIRST · NO UPLOAD · MIT LICENSE</span>
+  </span>
 </footer>
 
+<script src="assets/js/icons.js"></script>
 <script src="assets/js/schema.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/resumeview.js"></script>
+<script src="assets/js/pagecolor.js"></script>
 <script src="assets/js/app.js"></script>
-<script>GMS.ready(function () {});</script>
+<script>
+GMS.ready(function () {
+  GMS.mountThemePicker();
+  if (GMS.initPageColorPanel) GMS.initPageColorPanel(document.getElementById('pageColorPanel'));
+});
+</script>
 </body>
 </html>

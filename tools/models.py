@@ -75,6 +75,9 @@ class Profile(BaseModel):
     headline: str = ""
     contact: Contact = Contact()
     address: Address = Address()
+    avatar: str = ""  # 证件照 blob key（通常为 'avatar'）
+    photos: list[str] = []  # 工作 / 现场照片 blob key 列表
+    resumeStyle: Literal["classic", "magazine", "serif"] = "classic"
     skills: list[str] = []
     experiences: list[Experience] = []
     education: Education = Education()
@@ -103,6 +106,7 @@ class StarCase(BaseModel):
 
 class Settings(BaseModel):
     theme: Literal["grid", "editorial", "pulse", "sunrise", "mono"] = "grid"
+    coverStyle: Literal["minimal", "editorial", "vivid"] = "minimal"
 
 
 class Portfolio(BaseModel):

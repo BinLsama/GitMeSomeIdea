@@ -43,12 +43,15 @@ window.GMS = window.GMS || {};
       direction: '产品策划 / 活动策划',
       headline: '把复杂需求拆成可落地的步骤',
       contact: {
-        email: 'lin.zhiyuan@example.com',
+        email: 'evanslee@example.com',
         phone: '138-0000-0000',
-        wechat: 'lin_example',
-        website: 'https://example.com'
+        wechat: 'evans_example',
+        website: 'https://github.com/EvansLee'
       },
       address: { city: '示例城市', detail: '示例区示例路 100 号' },
+      avatar: '',
+      photos: [],
+      resumeStyle: 'classic',
       skills: [],
       experiences: [
         {
@@ -119,6 +122,7 @@ window.GMS = window.GMS || {};
       name: '', alias: '', direction: '', headline: '',
       contact: { email: '', phone: '', wechat: '', website: '' },
       address: { city: '', detail: '' },
+      avatar: '', photos: [], resumeStyle: 'classic',
       skills: [], experiences: [], education: { school: '', major: '', period: '' }
     };
   };
@@ -142,6 +146,9 @@ window.GMS = window.GMS || {};
         wechat: String(c.wechat || ''), website: String(c.website || '')
       },
       address: { city: String(a.city || ''), detail: String(a.detail || '') },
+      avatar: String(p.avatar || ''),
+      photos: Array.isArray(p.photos) ? p.photos.map(String) : [],
+      resumeStyle: (p.resumeStyle === 'magazine' || p.resumeStyle === 'serif') ? p.resumeStyle : 'classic',
       skills: Array.isArray(p.skills) ? p.skills.map(String) : [],
       experiences: Array.isArray(p.experiences) ? p.experiences.map(function (x) {
         return {

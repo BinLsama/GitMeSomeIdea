@@ -75,10 +75,13 @@ window.GMS = window.GMS || {};
     document.querySelectorAll('[data-theme-pick]').forEach(function (card) {
       card.classList.toggle('active', card.getAttribute('data-theme-pick') === id);
     });
+    if (GMS.syncPageColors) { try { await GMS.syncPageColors(id); } catch (e) {} }
+    if (GMS.refreshPageColorPanel) { try { GMS.refreshPageColorPanel(); } catch (e) {} }
+    try { document.dispatchEvent(new CustomEvent('gms:theme', { detail: { theme: id } })); } catch (e) {}
     return id;
   };
 
-  GMS.printSheet = function (html) {
+  GMS.printSheet = function (html, docTitle) {
     var sheet = document.getElementById('printSheet');
     if (!sheet) {
       sheet = document.createElement('div');
@@ -86,12 +89,220 @@ window.GMS = window.GMS || {};
       document.body.appendChild(sheet);
     }
     sheet.innerHTML = html;
+    if (GMS.enhanceNumbers) { try { GMS.enhanceNumbers(sheet); } catch (e) {} }
+    var prevTitle = document.title;
+    if (docTitle) document.title = docTitle;
     document.body.classList.add('printing');
     setTimeout(function () { window.print(); }, 80);
     window.addEventListener('afterprint', function handler() {
       document.body.classList.remove('printing');
+      document.title = prevTitle;
       window.removeEventListener('afterprint', handler);
     });
+  };
+
+  /* ---------- 数字：K / W / M 自动转换 + 位数分级加粗 ---------- */
+  function trimNum(v) {
+    return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  }
+
+  function levelOf(numVal) {
+    var digits = String(Math.floor(Math.abs(numVal))).length;
+    return digits <= 2 ? 1 : digits === 3 ? 2 : digits === 4 ? 3 : digits <= 6 ? 4 : 5;
+  }
+
+  GMS.formatNumber = function (value) {
+    var n = Number(value);
+    if (!isFinite(n)) return { text: String(value), level: 1 };
+    var abs = Math.abs(n);
+    var text;
+    if (abs >= 1e6) text = trimNum(n / 1e6) + 'M';
+    else if (abs >= 1e4) text = trimNum(n / 1e4) + 'W';
+    else if (abs >= 1e3) text = trimNum(n / 1e3) + 'K';
+    else text = String(n);
+    return { text: text, level: levelOf(n) };
+  };
+
+  var NUM_RE = /(\d{4})-(\d{1,2})(?:-(\d{1,2}))?|(\d[\d,]*(?:\.\d+)?)(\s*%)?/g;
+
+  function transformTextNode(node) {
+    var text = node.nodeValue;
+    var frag = document.createDocumentFragment();
+    var last = 0, m, changed = 0;
+    NUM_RE.lastIndex = 0;
+    while ((m = NUM_RE.exec(text)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var isDate = m[1] !== undefined;
+      var rawNum = isDate ? m[0] : m[4];
+      var pct = !isDate && !!m[5];
+      var numVal = Number(rawNum.replace(/,/g, ''));
+      var level = isFinite(numVal) ? levelOf(numVal) : 1;
+      var outText = rawNum;
+      var isYear = !isDate && !pct && String(Math.floor(numVal)).length === 4 && numVal >= 1900 && numVal <= 2100;
+      if (!isDate && !pct && !isYear && isFinite(numVal) && Math.abs(numVal) >= 1000) {
+        outText = GMS.formatNumber(numVal).text;
+      }
+      var span = document.createElement('span');
+      span.className = 'num num-lv' + level;
+      span.setAttribute('data-raw', rawNum);
+      span.textContent = outText + (pct ? m[5] : '');
+      frag.appendChild(span);
+      last = m.index + m[0].length;
+      changed++;
+    }
+    if (!changed) return 0;
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+    return changed;
+  }
+
+  GMS.enhanceNumbers = function (root) {
+    if (!root || !document.createTreeWalker) return 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || !/\d/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = node.parentNode;
+        while (p && p !== root) {
+          if (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
+          if (p.classList && (p.classList.contains('num') || p.classList.contains('no-num'))) return NodeFilter.FILTER_REJECT;
+          p = p.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var count = 0;
+    nodes.forEach(function (n) { count += transformTextNode(n); });
+    return count;
+  };
+
+  /* ---------- 整体导出：封面 + 个人简历 + 作品集（STAR） ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  GMS.buildExportAllHTML = async function (opts) {
+    opts = opts || {};
+    var profile = (await GMS.getProfile()) || GMS.emptyProfile();
+    var cases = await GMS.getCases();
+    var blobs = await GMS.getBlobs();
+    var name = profile.name || '未命名';
+    var contacts = [profile.contact.email, profile.contact.phone, profile.contact.wechat, profile.contact.website].filter(Boolean);
+    var addr = [profile.address.city, profile.address.detail].filter(Boolean).join(' · ');
+    var meta = [];
+    if (profile.direction) meta.push('方向：' + profile.direction);
+    meta = meta.concat(contacts);
+    if (addr) meta.push('地址：' + addr);
+    var list = cases.filter(function (c) { return c.title || c.s || c.t || c.a || c.r; });
+    var coverStyle = opts.coverStyle || (await GMS.getSetting('coverStyle', 'minimal'));
+    var html = '';
+
+    if (opts.cover) {
+      html += GMS.buildCoverHTML({
+        coverStyle: coverStyle,
+        kicker: 'PORTFOLIO · ' + new Date().getFullYear(),
+        title: name,
+        alias: profile.alias || '',
+        line: profile.headline || '',
+        meta: meta,
+        stats: [
+          { value: list.length, label: 'STAR 案例' },
+          { value: (profile.skills || []).length, label: '技能标签' },
+          { value: (profile.experiences || []).length, label: '经历条目' }
+        ]
+      });
+    }
+
+    if (opts.resume) {
+      var style = opts.resumeStyle || profile.resumeStyle || 'classic';
+      html += '<section class="ps-resume-wrap">' + GMS.buildResumeHTML(profile, blobs, style) + '</section>';
+    }
+
+    if (opts.stars) {
+      html += '<section class="ps-page"><div class="ps-deco" aria-hidden="true"></div>' +
+        '<header class="ps-band"><span class="ps-band-no">02</span><span class="ps-band-name">PORTFOLIO · STAR 案例</span><span class="ps-band-brand">GitMeSomeIdea</span></header>';
+      if (!list.length) html += '<div class="ps-empty">暂无 STAR 案例</div>';
+      list.forEach(function (c) {
+        var date = GMS.fmtRange(c.start, c.end);
+        html += '<div class="ps-case"><div class="ps-case-head"><h3>' + esc(c.title) + '</h3><span class="ps-date">' + esc(date) + '</span></div>' +
+          '<div class="ps-badges"><span class="ps-badge ps-badge-accent">成效自评 0' + c.rating + ' · ' + esc(GMS.ratingLabel(c.rating)) + '</span>' +
+          (c.tags || []).map(function (t) { return '<span class="ps-badge">' + esc(t) + '</span>'; }).join('') + '</div>';
+        [['S', c.s], ['T', c.t], ['A', c.a], ['R', c.r]].forEach(function (row) {
+          if (!row[1]) return;
+          html += '<div class="ps-row"><div class="ps-k">' + row[0] + '</div><div>' + esc(row[1]) + '</div></div>';
+        });
+        var imgs = (c.images || []).filter(function (k) { return blobs[k]; });
+        if (imgs.length) {
+          html += '<div class="ps-imgs">' + imgs.map(function (k) { return '<img src="' + blobs[k] + '" alt="凭证图">'; }).join('') + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '<footer class="ps-foot"><span>' + esc(name) + ' · STAR 案例集</span><span>GitMeSomeIdea</span></footer></section>';
+    }
+    return html;
+  };
+
+  function ensureExportUI() {
+    if (document.getElementById('exportAllVeil')) return;
+    var veil = document.createElement('div');
+    veil.className = 'veil';
+    veil.id = 'exportAllVeil';
+    var coverOpts = (GMS.COVER_STYLES || []).map(function (x) {
+      return '<option value="' + x.id + '">' + x.name + '</option>';
+    }).join('');
+    var resumeOpts = (GMS.RESUME_STYLES || []).map(function (x) {
+      return '<option value="' + x.id + '">' + x.name + '</option>';
+    }).join('');
+    veil.innerHTML =
+      '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportAllTitle">' +
+      '<h3 id="exportAllTitle">整体导出 PDF</h3>' +
+      '<p>勾选要包含的版面，生成后可另存为 PDF。</p>' +
+      '<label class="print-opt" style="display:flex;margin-top:8px;"><input type="checkbox" id="exCover" checked> 封面</label>' +
+      '<div class="ex-row"><label for="exCoverStyle">封面样式</label><select id="exCoverStyle">' + coverOpts + '</select></div>' +
+      '<label class="print-opt" style="display:flex;margin-top:10px;"><input type="checkbox" id="exResume" checked> 个人简历</label>' +
+      '<div class="ex-row"><label for="exResumeStyle">简历版式</label><select id="exResumeStyle">' + resumeOpts + '</select></div>' +
+      '<label class="print-opt" style="display:flex;margin-top:10px;"><input type="checkbox" id="exStars" checked> 作品集（STAR 案例）</label>' +
+      '<p style="margin-top:14px;font-size:12px;color:var(--ink-soft);line-height:1.7">打印窗口中目标打印机选「另存为 PDF」，建议勾选「背景图形」并取消「页眉和页脚」。数字会自动加粗并按 K / W / M 转换。</p>' +
+      '<div class="modal-footer"><button type="button" class="btn btn-sm" id="exAllCancel">取消</button>' +
+      '<button type="button" class="btn btn-sm btn-primary" id="exAllGo">生成并打印</button></div></div>';
+    document.body.appendChild(veil);
+    var close = function () { veil.classList.remove('open'); };
+    document.getElementById('exAllCancel').addEventListener('click', close);
+    veil.addEventListener('click', function (e) { if (e.target === veil) close(); });
+    document.getElementById('exCoverStyle').addEventListener('change', function () {
+      GMS.setSetting('coverStyle', this.value).catch(function () {});
+    });
+    document.getElementById('exAllGo').addEventListener('click', async function () {
+      var opts = {
+        cover: document.getElementById('exCover').checked,
+        resume: document.getElementById('exResume').checked,
+        stars: document.getElementById('exStars').checked,
+        coverStyle: document.getElementById('exCoverStyle').value,
+        resumeStyle: document.getElementById('exResumeStyle').value
+      };
+      if (!opts.cover && !opts.resume && !opts.stars) { GMS.toast('请至少勾选一个版面'); return; }
+      close();
+      try {
+        var html = await GMS.buildExportAllHTML(opts);
+        var profile = await GMS.getProfile();
+        GMS.printSheet(html, ((profile && profile.name) || '作品集') + '-作品集-' + GMS.todayStr());
+        GMS.toast('已打开打印面板：选「另存为 PDF」，勾选「背景图形」，取消「页眉和页脚」');
+      } catch (e) { GMS.toast('导出失败：' + e.message); }
+    });
+  }
+
+  GMS.openExportAll = async function () {
+    ensureExportUI();
+    try {
+      var coverStyle = await GMS.getSetting('coverStyle', 'minimal');
+      var profile = await GMS.getProfile();
+      document.getElementById('exCoverStyle').value = coverStyle;
+      document.getElementById('exResumeStyle').value = (profile && profile.resumeStyle) || 'classic';
+    } catch (e) {}
+    document.getElementById('exportAllVeil').classList.add('open');
   };
 
   GMS.markInvalid = function (field, message) {
@@ -110,6 +321,11 @@ window.GMS = window.GMS || {};
   };
 
   function bindCommon() {
+    document.querySelectorAll('details.data-menu [data-action]').forEach(function (item) {
+      item.addEventListener('click', function () {
+        var d = item.closest('details'); if (d) setTimeout(function () { d.open = false; }, 0);
+      });
+    });
     document.querySelectorAll('[data-theme-pick]').forEach(function (card) {
       card.addEventListener('click', async function () {
         var id = card.getAttribute('data-theme-pick');
@@ -117,6 +333,10 @@ window.GMS = window.GMS || {};
         var t = GMS.THEMES.find(function (x) { return x.id === id; });
         GMS.toast('已切换至「' + (t ? t.name : id) + '」模板，全站同步生效');
       });
+    });
+
+    document.querySelectorAll('[data-action="export-all"]').forEach(function (btn) {
+      btn.addEventListener('click', function () { GMS.openExportAll(); });
     });
 
     document.querySelectorAll('[data-action="restore-sample"]').forEach(function (btn) {

@@ -15,6 +15,7 @@
       <a href="index.html">首页介绍</a>
       <a href="resume.html">个人简历</a>
       <a href="stars.html" class="active">STAR 案例</a>
+      <a href="swot策划案编写.html">策划案</a>
     </nav>
     <span class="save-status mono" id="saveStatus">准备中…</span>
   </div>
@@ -23,17 +24,28 @@
 <section class="section" style="padding-bottom:28px;">
   <div class="wrap">
     <div class="section-head">
-      <span class="sec-kicker mono">02 / STAR STORIES</span>
+      <span class="sec-kicker mono">05 / STAR STORIES</span>
       <h2 class="serif">STAR 案例预览与导出</h2>
     </div>
-    <p class="section-desc">选择项目起止时间、五档自我评估项目成效，按 S / T / A / R 提示词填写；输入自动保存到本机浏览器，右侧即时预览。</p>
+    <p class="section-desc">选择起止时间与五档成效自评，按 S / T / A / R 提示词填写；内容自动保存到本机浏览器，右侧即时预览。</p>
     <div class="panel-actions">
       <button class="btn btn-primary btn-sm" type="button" id="printBtn">导出 PDF（≤20MB）</button>
-      <button class="btn btn-sm" type="button" data-action="export-json">导出 JSON</button>
-      <button class="btn btn-sm" type="button" data-action="import-json">导入 JSON</button>
-      <button class="btn btn-sm" type="button" data-action="restore-sample">恢复示例数据</button>
-      <button class="btn btn-sm btn-danger" type="button" data-action="clear-all">清空本地数据</button>
+      <div class="export-group">
+        <button class="btn btn-sm" type="button" data-action="export-all">整体导出</button>
+        <label class="print-opt" title="勾选后本页「导出 PDF」带封面；整体导出在弹窗内另选"><input type="checkbox" id="printCover" checked> 打印含封面</label>
+      </div>
+      <details class="menu data-menu">
+        <summary class="btn btn-sm">数据管理<svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
+        <div class="menu-panel">
+          <button type="button" class="menu-item" data-action="export-json">导出 JSON 备份</button>
+          <button type="button" class="menu-item" data-action="import-json">导入 JSON</button>
+          <button type="button" class="menu-item" data-action="restore-sample">恢复示例数据</button>
+          <div class="menu-sep"></div>
+          <button type="button" class="menu-item danger" data-action="clear-all">清空本地数据</button>
+        </div>
+      </details>
     </div>
+    <div class="export-hint">「打印含封面」用于本页「导出 PDF」；「整体导出」可在弹窗内单独勾选封面并选择封面样式。</div>
   </div>
 </section>
 
@@ -42,7 +54,7 @@
     <aside class="case-list">
       <div class="case-list-head">
         <strong>案例列表</strong>
-        <button class="btn btn-sm btn-primary" type="button" id="addCase">＋ 新增</button>
+        <button class="btn btn-sm btn-primary" type="button" id="addCase"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>新增</button>
       </div>
       <div id="caseListItems"></div>
       <p class="hint" style="margin-top:12px;">点击案例切换编辑，内容自动保存在本机 IndexedDB。</p>
@@ -97,7 +109,7 @@
           <label for="tagInput">能力标签（可选）</label>
           <div class="chip-input-row">
             <input id="tagInput" type="text" placeholder="例：需求拆解，输入后回车添加">
-            <button class="btn btn-sm" type="button" id="addTag">＋ 添加</button>
+            <button class="btn btn-sm" type="button" id="addTag"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>添加</button>
           </div>
           <div class="chip-list" id="tagList"></div>
         </div>
@@ -127,25 +139,37 @@
           <label>凭证图片（全站最多 10 张）</label>
           <div class="img-row" id="imgRow"></div>
           <div class="panel-actions" style="margin-top:10px;">
-            <button class="btn btn-sm" type="button" id="pickImg">＋ 上传图片</button>
+            <button class="btn btn-sm" type="button" id="pickImg"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>上传图片</button>
             <input type="file" id="imgInput" accept="image/*" multiple hidden>
           </div>
-          <div class="hint">单张 ≤5MB，导入后压缩至长边 1600px，全站压缩后总计 ≤3MB；图片仅存本机浏览器。</div>
+          <div class="hint">单张 ≤5MB，导入后压缩至长边 1600px；图片仅存本机浏览器。</div>
+          <div class="hint quota" id="imgQuota"></div>
         </div>
       </div>
-
-      <article class="preview-case" id="casePreview" aria-label="STAR 案例实时预览"></article>
     </div>
+
+    <article class="preview-case" id="casePreview" aria-label="STAR 案例实时预览"></article>
   </div>
 </section>
 
+<div class="preview-backdrop" id="previewBackdrop" aria-hidden="true"></div>
+<button type="button" class="preview-fab" id="previewFab" aria-controls="casePreview" aria-expanded="false" aria-label="打开实时预览小卡"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg>预览卡片</button>
+
 <footer class="wrap foot">
   <span>GitMeSomeIdea · STAR 案例预览与导出</span>
-  <span class="mono">LOCAL FIRST · NO UPLOAD</span>
+  <span class="foot-links">
+    <a href="https://github.com/BinLsama/GitMeSomeIdea" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"></use></svg>GitHub 仓库</a>
+    <a href="https://github.com/BinLsama/GitMeSomeIdea/issues" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>问题反馈</a>
+    <span class="mono">LOCAL FIRST · NO UPLOAD</span>
+  </span>
 </footer>
 
+<script src="assets/js/icons.js"></script>
 <script src="assets/js/schema.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/resumeview.js"></script>
+<script src="assets/js/pagecolor.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
 GMS.ready(function () {
@@ -160,11 +184,6 @@ GMS.ready(function () {
   ['s', 't', 'a', 'r'].forEach(function (k) {
     $('f' + k.toUpperCase()).placeholder = GMS.STAR_PLACEHOLDERS[k];
   });
-
-  function stamp() {
-    var d = new Date();
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
-  }
 
   function current() {
     return cases.find(function (c) { return c.id === currentId; }) || null;
@@ -207,7 +226,7 @@ GMS.ready(function () {
   function renderTags() {
     $('tagList').innerHTML = tags.map(function (t, i) {
       return '<span class="chip">' + GMS.esc(t) +
-        '<button type="button" data-tag-del="' + i + '" aria-label="删除标签">×</button></span>';
+        '<button type="button" data-tag-del="' + i + '" aria-label="删除标签">' + GMS.icon('x') + '</button></span>';
     }).join('');
     $('tagList').querySelectorAll('[data-tag-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -223,8 +242,9 @@ GMS.ready(function () {
     $('imgRow').innerHTML = imgs.map(function (key, i) {
       return '<div class="img-slot">' +
         '<img class="img-thumb" src="' + GMS.esc(blobs[key] || '') + '" alt="凭证图 ' + (i + 1) + '">' +
-        '<button type="button" data-img-del="' + GMS.esc(key) + '" aria-label="删除图片">×</button></div>';
+        '<button type="button" data-img-del="' + GMS.esc(key) + '" aria-label="删除图片">' + GMS.icon('x') + '</button></div>';
     }).join('');
+    $('imgQuota').textContent = GMS.quotaText(GMS.blobUsage(blobs));
     $('imgRow').querySelectorAll('[data-img-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = btn.getAttribute('data-img-del');
@@ -241,13 +261,13 @@ GMS.ready(function () {
 
   function renderCaseList() {
     $('caseListItems').innerHTML = cases.length ? cases.map(function (c) {
-      var date = [c.start, c.end || '至今'].filter(Boolean).join(' ~ ');
+      var date = GMS.fmtRange(c.start, c.end);
       return '<button type="button" class="case-item' + (c.id === currentId ? ' active' : '') +
         '" data-case="' + GMS.esc(c.id) + '">' +
         '<div class="case-item-title">' + GMS.esc(c.title || '未命名案例') + '</div>' +
-        '<div class="case-item-meta">' + GMS.esc(date || '未设时间') + ' · 0' + c.rating + ' ' + GMS.esc(GMS.ratingLabel(c.rating)) + '</div>' +
+        '<div class="case-item-meta"><span>' + GMS.esc(date || '未设时间') + '</span><span>0' + c.rating + ' ' + GMS.esc(GMS.ratingLabel(c.rating)) + '</span></div>' +
         '</button>';
-    }).join('') : '<div class="paper-empty" style="padding:8px;">还没有案例，点「＋ 新增」开始。</div>';
+    }).join('') : '<div class="paper-empty" style="padding:8px;">还没有案例，点「新增」开始。</div>';
     $('caseListItems').querySelectorAll('[data-case]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (btn.getAttribute('data-case') === currentId) return;
@@ -258,7 +278,7 @@ GMS.ready(function () {
 
   function renderPreview() {
     var c = collect();
-    var date = [c.start, c.end || '至今'].filter(Boolean).join(' — ');
+    var date = GMS.fmtRange(c.start, c.end);
     var rows = [['S', c.s], ['T', c.t], ['A', c.a], ['R', c.r]].map(function (row) {
       return '<div class="star-row"><div class="star-key">' + row[0] + '</div>' +
         '<div class="star-body">' + (GMS.esc(row[1]) || '<span class="paper-empty">待填写</span>') + '</div></div>';
@@ -267,6 +287,8 @@ GMS.ready(function () {
       return '<img src="' + GMS.esc(blobs[k]) + '" alt="凭证图">';
     }).join('');
     $('casePreview').innerHTML =
+      '<div class="preview-sheet-bar"><span>STAR 实时预览</span>' +
+      '<button type="button" class="preview-close" data-preview-close aria-label="关闭预览">' + GMS.icon('x') + '关闭</button></div>' +
       '<div class="preview-case-head">' +
       '<div><div class="paper-kicker mono">STAR PREVIEW</div><h3>' + GMS.esc(c.title || '未命名案例') + '</h3></div>' +
       '<span class="badge mono">' + GMS.esc(date || '未设时间') + '</span></div>' +
@@ -286,7 +308,7 @@ GMS.ready(function () {
     $('fS').value = c.s; $('fT').value = c.t; $('fA').value = c.a; $('fR').value = c.r;
     GMS.clearInvalid(document);
     renderRating(); renderTags(); renderImages(); renderCaseList(); renderPreview();
-    $('saveStatus').textContent = '已载入案例 · ' + stamp();
+    $('saveStatus').textContent = '已载入 · ' + GMS.fmtTime();
   }
 
   async function save(showFeedback) {
@@ -307,7 +329,7 @@ GMS.ready(function () {
     var idx = cases.findIndex(function (x) { return x.id === c.id; });
     if (idx >= 0) cases[idx] = c; else cases.push(c);
     renderCaseList(); renderPreview();
-    $('saveStatus').textContent = '已自动保存 · ' + stamp();
+    $('saveStatus').textContent = '已保存 · ' + GMS.fmtTime();
     if (showFeedback) GMS.toast('案例已保存');
     return true;
   }
@@ -337,36 +359,6 @@ GMS.ready(function () {
     }
   }
 
-  function totalImages() {
-    return cases.reduce(function (n, c) { return n + (c.images ? c.images.length : 0); }, 0);
-  }
-
-  function totalBytes() {
-    return Object.keys(blobs).reduce(function (n, k) { return n + Math.round((blobs[k] || '').length * 0.75); }, 0);
-  }
-
-  function compressImage(file) {
-    return new Promise(function (resolve, reject) {
-      if (file.size > GMS.IMAGE_MAX_BYTES) { reject(new Error('单张图片不能超过 5MB：' + file.name)); return; }
-      var reader = new FileReader();
-      reader.onerror = function () { reject(new Error('读取图片失败')); };
-      reader.onload = function () {
-        var img = new Image();
-        img.onerror = function () { reject(new Error('图片解析失败')); };
-        img.onload = function () {
-          var max = 1600, w = img.width, h = img.height;
-          var scale = Math.min(1, max / Math.max(w, h));
-          var canvas = document.createElement('canvas');
-          canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
   $('pickImg').addEventListener('click', function () { $('imgInput').click(); });
   $('imgInput').addEventListener('change', async function () {
     var files = Array.prototype.slice.call($('imgInput').files || []);
@@ -376,11 +368,11 @@ GMS.ready(function () {
     if (!c) { GMS.toast('请先选择或新增一个案例'); return; }
     var added = 0;
     for (var i = 0; i < files.length; i++) {
-      if (totalImages() >= GMS.IMAGE_LIMIT) { GMS.toast('全站最多导入 10 张凭证图，多余的已跳过'); break; }
       try {
-        var dataUrl = await compressImage(files[i]);
-        var bytes = Math.round(dataUrl.length * 0.75);
-        if (totalBytes() + bytes > GMS.IMAGE_TOTAL_BYTES) {
+        var dataUrl = await GMS.compressImage(files[i], 1600, 0.78);
+        var usage = GMS.blobUsage(blobs);
+        if (usage.count >= GMS.IMAGE_LIMIT) { GMS.toast('全站最多保存 10 张图片，多余的已跳过'); break; }
+        if (usage.bytes + GMS.blobBytes(dataUrl) > GMS.IMAGE_TOTAL_BYTES) {
           GMS.toast('压缩后图片总量超过 3MB，已停止导入'); break;
         }
         var key = GMS.uid('img');
@@ -425,7 +417,7 @@ GMS.ready(function () {
     var c = collect();
     if (!c.title && !c.s && !c.t && !c.a && !c.r) { GMS.toast('当前没有可复制的内容'); return; }
     c.id = GMS.uid('case'); c.title = (c.title || '未命名案例') + '（副本）';
-    var room = GMS.IMAGE_LIMIT - totalImages();
+    var room = GMS.IMAGE_LIMIT - GMS.blobUsage(blobs).count;
     var copied = [];
     for (var i = 0; i < c.images.length && copied.length < room; i++) {
       var oldKey = c.images[i], newKey = GMS.uid('img');
@@ -457,24 +449,62 @@ GMS.ready(function () {
     await flushSave();
     var list = cases.filter(function (c) { return c.title || c.s || c.t || c.a || c.r; });
     if (!list.length) { GMS.toast('请先填写至少一个案例'); return; }
-    var html = '<h1>STAR 案例集</h1><div class="ps-sub">GitMeSomeIdea · 浏览器本地导出 · 共 ' + list.length + ' 条案例</div>';
+    var profile = (await GMS.getProfile()) || GMS.emptyProfile();
+    var headLine = [profile.name, profile.direction].filter(Boolean).join(' ｜ ');
+    var today = GMS.todayStr();
+    var coverStyle = 'minimal';
+    try { coverStyle = await GMS.getSetting('coverStyle', 'minimal'); } catch (e) {}
+
+    var html = '';
+    if ($('printCover').checked) {
+      html += GMS.buildCoverHTML({
+        coverStyle: coverStyle,
+        kicker: 'STAR · CASE BOOK · ' + new Date().getFullYear(),
+        title: 'STAR 案例集',
+        line: headLine || '',
+        meta: ['共 ' + list.length + ' 条案例', '导出日期 ' + today],
+        stats: [{ value: list.length, label: 'STAR 案例' }]
+      });
+    }
+
+    /* 与整体导出统一：放进带内边距的 .ps-page，让卡片完整包裹在 PDF 版面内部 */
+    var cardsHtml = '';
     list.forEach(function (c) {
-      var date = [c.start, c.end || '至今'].filter(Boolean).join(' — ');
-      html += '<div class="ps-case"><h3>' + GMS.esc(c.title) + '</h3>' +
-        '<div style="font-size:9pt;color:#555;margin-bottom:6pt;">' + GMS.esc(date) +
-        ' · 成效自评 0' + c.rating + ' ' + GMS.esc(GMS.ratingLabel(c.rating)) +
-        (c.tags.length ? ' · ' + GMS.esc(c.tags.join(' / ')) : '') + '</div>';
+      var date = GMS.fmtRange(c.start, c.end);
+      cardsHtml += '<div class="ps-case">' +
+        '<div class="ps-case-head"><h3>' + GMS.esc(c.title) + '</h3>' +
+        '<span class="ps-date">' + GMS.esc(date) + '</span></div>' +
+        '<div class="ps-badges">' +
+        '<span class="ps-badge ps-badge-accent">成效自评 0' + c.rating + ' · ' + GMS.esc(GMS.ratingLabel(c.rating)) + '</span>' +
+        c.tags.map(function (t) { return '<span class="ps-badge">' + GMS.esc(t) + '</span>'; }).join('') +
+        '</div>';
       [['S', c.s], ['T', c.t], ['A', c.a], ['R', c.r]].forEach(function (row) {
         if (!row[1]) return;
-        html += '<div class="ps-row"><div class="ps-k">' + row[0] + '</div><div>' + GMS.esc(row[1]) + '</div></div>';
+        cardsHtml += '<div class="ps-row"><div class="ps-k">' + row[0] + '</div><div>' + GMS.esc(row[1]) + '</div></div>';
       });
-      c.images.forEach(function (key) {
-        if (blobs[key]) html += '<img src="' + GMS.esc(blobs[key]) + '" alt="凭证图">';
-      });
-      html += '</div>';
+      var imgs = c.images.filter(function (k) { return blobs[k]; });
+      if (imgs.length) {
+        cardsHtml += '<div class="ps-imgs">' + imgs.map(function (k) {
+          return '<img src="' + GMS.esc(blobs[k]) + '" alt="凭证图">';
+        }).join('') + '</div>';
+      }
+      cardsHtml += '</div>';
     });
-    GMS.printSheet(html);
-    GMS.toast('已打开打印面板，选择「另存为 PDF」（目标 ≤20MB）');
+
+    html += '<section class="ps-page"><div class="ps-deco" aria-hidden="true"></div>' +
+      '<header class="ps-band"><span class="ps-band-no">02</span><span class="ps-band-name">PORTFOLIO · STAR 案例</span><span class="ps-band-brand">GitMeSomeIdea</span></header>' +
+      (cardsHtml || '<div class="ps-empty">暂无 STAR 案例</div>') +
+      '<footer class="ps-foot"><span>' + GMS.esc((profile.name || '未命名') + ' · STAR 案例集（' + list.length + '）') + '</span><span>GitMeSomeIdea</span></footer></section>';
+
+    GMS.printSheet(html, (profile.name || '作品集') + '-STAR案例-' + today);
+    GMS.toast('已打开打印面板：选「另存为 PDF」，建议勾选「背景图形」并取消「页眉和页脚」');
+  });
+
+  GMS.getSetting('printCover', true).then(function (v) {
+    $('printCover').checked = v !== false;
+  });
+  $('printCover').addEventListener('change', function () {
+    GMS.setSetting('printCover', $('printCover').checked);
   });
 
   document.querySelector('.panel').addEventListener('input', function (e) {
@@ -482,6 +512,29 @@ GMS.ready(function () {
     renderPreview(); scheduleSave();
   });
 
+  /* ----- 手机端预览小卡：底部抽屉开关 ----- */
+  function openPreview() {
+    $('casePreview').classList.add('open');
+    $('previewBackdrop').classList.add('open');
+    document.body.classList.add('preview-open');
+    $('previewFab').setAttribute('aria-expanded', 'true');
+  }
+  function closePreview() {
+    $('casePreview').classList.remove('open');
+    $('previewBackdrop').classList.remove('open');
+    document.body.classList.remove('preview-open');
+    $('previewFab').setAttribute('aria-expanded', 'false');
+  }
+  $('previewFab').addEventListener('click', openPreview);
+  $('previewBackdrop').addEventListener('click', closePreview);
+  $('casePreview').addEventListener('click', function (e) {
+    if (e.target.closest('[data-preview-close]')) closePreview();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('casePreview').classList.contains('open')) closePreview();
+  });
+
+  GMS.mountThemePicker();
   Promise.all([GMS.getCases(), GMS.getBlobs()]).then(function (res) {
     cases = res[0]; blobs = res[1];
     if (!cases.length) { cases.push(GMS.emptyCase()); }

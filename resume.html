@@ -15,23 +15,39 @@
       <a href="index.html">首页介绍</a>
       <a href="resume.html" class="active">个人简历</a>
       <a href="stars.html">STAR 案例</a>
+      <a href="swot策划案编写.html">策划案</a>
     </nav>
     <span class="save-status mono" id="saveStatus">准备中…</span>
   </div>
 </header>
 
-<section class="section" style="padding-bottom:28px;">
+<section class="section" style="padding-bottom:24px;">
   <div class="wrap">
     <div class="section-head">
-      <span class="sec-kicker mono">01 / PROFILE</span>
+      <span class="sec-kicker mono">04 / PROFILE</span>
       <h2 class="serif">个人简历介绍</h2>
     </div>
-    <p class="section-desc">填写称呼、联系方式、通讯地址、个人技能与个人经历；输入时自动保存到本机浏览器，右侧实时生成简历预览。</p>
+    <p class="section-desc">填写称呼、联系方式、教育背景、个人技能与个人经历，可上传证件照与工作 / 现场照片，并在右侧切换「经典简报 / 杂志简报 / 衬线简报」三种版式实时预览；输入自动保存到本机浏览器。</p>
     <div class="panel-actions">
       <button class="btn btn-primary btn-sm" type="button" id="saveBtn">保存并预览</button>
-      <button class="btn btn-sm" type="button" id="printBtn">导出简历 PDF</button>
+      <div class="export-group">
+        <button class="btn btn-sm" type="button" id="printBtn">导出简历 PDF</button>
+        <button class="btn btn-sm" type="button" data-action="export-all">整体导出</button>
+        <label class="print-opt" title="勾选后本页「导出简历 PDF」带封面；整体导出在弹窗内另选"><input type="checkbox" id="printCover" checked> 打印含封面</label>
+      </div>
+      <details class="menu data-menu">
+        <summary class="btn btn-sm">数据管理<svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
+        <div class="menu-panel">
+          <button type="button" class="menu-item" data-action="export-json">导出 JSON 备份</button>
+          <button type="button" class="menu-item" data-action="import-json">导入 JSON</button>
+          <button type="button" class="menu-item" data-action="restore-sample">恢复示例数据</button>
+          <div class="menu-sep"></div>
+          <button type="button" class="menu-item danger" data-action="clear-all">清空本地数据</button>
+        </div>
+      </details>
       <a class="btn btn-sm" href="stars.html">下一步：编写 STAR 案例 →</a>
     </div>
+    <div class="export-hint">「打印含封面」用于本页「导出简历 PDF」；「整体导出」可在弹窗内单独勾选封面，并选择封面样式（简约留白 / 杂志编辑 / 活力色块）与简历版式。</div>
   </div>
 </section>
 
@@ -62,6 +78,31 @@
         <div class="field">
           <label for="fHeadline">一句话定位</label>
           <input id="fHeadline" type="text" placeholder="用一句话说清你能解决什么问题">
+        </div>
+      </div>
+
+      <div class="panel-head" style="margin-top:8px;"><h3 class="serif">证件照与工作照片</h3></div>
+      <div class="row-2">
+        <div class="field">
+          <label>个人证件照</label>
+          <div class="avatar-row">
+            <div class="avatar-slot" id="avatarSlot"></div>
+            <div class="avatar-actions">
+              <button class="btn btn-sm" type="button" id="pickAvatar">上传证件照</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="removeAvatar" hidden>移除证件照</button>
+              <input type="file" id="avatarInput" accept="image/*" hidden>
+              <div class="hint">竖版 3:4 更佳，导入后压缩至长边 600px。</div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>工作 / 现场照片</label>
+          <div class="img-row" id="workPhotos"></div>
+          <div class="panel-actions" style="margin-top:8px;">
+            <button class="btn btn-sm" type="button" id="pickWork"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>上传照片</button>
+            <input type="file" id="workInput" accept="image/*" multiple hidden>
+          </div>
+          <div class="hint quota" id="resumeQuota"></div>
         </div>
       </div>
 
@@ -121,35 +162,48 @@
         <label for="skillInput">添加技能标签</label>
         <div class="chip-input-row">
           <input id="skillInput" type="text" placeholder="输入技能后回车添加，例如：需求拆解 / 用户调研 / 数据复盘">
-          <button class="btn btn-sm" type="button" id="addSkill">＋ 添加</button>
+          <button class="btn btn-sm" type="button" id="addSkill"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>添加</button>
         </div>
         <div class="chip-list" id="skillList"></div>
       </div>
 
       <div class="panel-head" style="margin-top:8px;">
         <h3 class="serif">个人经历</h3>
-        <button class="btn btn-sm" type="button" id="addExp">＋ 添加经历</button>
+        <button class="btn btn-sm" type="button" id="addExp"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>添加经历</button>
       </div>
       <div id="expList"></div>
 
       <div class="panel-actions" style="margin-top:8px;">
         <button class="btn btn-primary" type="button" id="saveBtn2">保存并预览</button>
-        <button class="btn" type="button" data-action="export-json">导出 JSON</button>
-        <button class="btn" type="button" data-action="restore-sample">恢复示例数据</button>
+        <span class="hint" style="margin:0;">经历条目可用 ↑ ↓ 调整先后顺序</span>
       </div>
     </div>
 
-    <aside class="paper" id="paperPreview" aria-label="简历实时预览"></aside>
+    <aside class="paper" aria-label="简历实时预览">
+      <div class="preview-bar">
+        <span class="paper-kicker mono">简历预览 · 样式</span>
+        <div class="segmented" id="resumeStyleGroup" role="tablist" aria-label="简历版式"></div>
+      </div>
+      <div id="paperPreview"></div>
+    </aside>
   </div>
 </section>
 
 <footer class="wrap foot">
   <span>GitMeSomeIdea · 个人简历介绍</span>
-  <span class="mono">LOCAL FIRST · NO UPLOAD</span>
+  <span class="foot-links">
+    <a href="https://github.com/BinLsama/GitMeSomeIdea" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"></use></svg>GitHub 仓库</a>
+    <a href="https://github.com/BinLsama/GitMeSomeIdea/issues" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>问题反馈</a>
+    <span class="mono">LOCAL FIRST · NO UPLOAD</span>
+  </span>
 </footer>
 
+<script src="assets/js/icons.js"></script>
 <script src="assets/js/schema.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/resumeview.js"></script>
+<script src="assets/js/pagecolor.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
 GMS.ready(function () {
@@ -157,10 +211,13 @@ GMS.ready(function () {
   var saveTimer = null;
   var skills = [];
   var experiences = [];
+  var blobs = {};
+  var avatarKey = '';
+  var photoKeys = [];
+  var resumeStyle = 'classic';
 
-  function stamp() {
-    var d = new Date();
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+  function setStatus(text) {
+    $('saveStatus').textContent = text;
   }
 
   function collect() {
@@ -174,6 +231,9 @@ GMS.ready(function () {
         wechat: $('fWechat').value.trim(), website: $('fWebsite').value.trim()
       },
       address: { city: $('fCity').value.trim(), detail: $('fDetail').value.trim() },
+      avatar: avatarKey,
+      photos: photoKeys.slice(),
+      resumeStyle: resumeStyle,
       skills: skills.slice(),
       experiences: experiences.map(function (x) {
         return {
@@ -188,10 +248,25 @@ GMS.ready(function () {
     });
   }
 
+  function renderStyleBar() {
+    $('resumeStyleGroup').innerHTML = GMS.RESUME_STYLES.map(function (s) {
+      return '<button type="button" role="tab" aria-selected="' + (s.id === resumeStyle) + '" data-resume-style="' + s.id + '" class="' + (s.id === resumeStyle ? 'active' : '') + '">' +
+        '<span>' + s.name + '</span><small>' + s.desc + '</small></button>';
+    }).join('');
+    $('resumeStyleGroup').querySelectorAll('[data-resume-style]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-resume-style');
+        if (id === resumeStyle) return;
+        resumeStyle = id;
+        renderStyleBar(); renderPreview(); scheduleSave();
+      });
+    });
+  }
+
   function renderSkills() {
     $('skillList').innerHTML = skills.map(function (s, i) {
       return '<span class="chip">' + GMS.esc(s) +
-        '<button type="button" data-skill-del="' + i + '" aria-label="删除技能">×</button></span>';
+        '<button type="button" data-skill-del="' + i + '" aria-label="删除技能">' + GMS.icon('x') + '</button></span>';
     }).join('');
     $('skillList').querySelectorAll('[data-skill-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -201,72 +276,103 @@ GMS.ready(function () {
     });
   }
 
+  function syncExpFromDom() {
+    experiences.forEach(function (x) {
+      var org = $('expOrg-' + x.id), role = $('expRole-' + x.id), sum = $('expSum-' + x.id);
+      var st = $('expStart-' + x.id), en = $('expEnd-' + x.id);
+      if (org) x.org = org.value.trim();
+      if (role) x.role = role.value.trim();
+      if (sum) x.summary = sum.value;
+      if (st) x.start = st.value;
+      if (en) x.end = en.value;
+    });
+  }
+
   function renderExpList() {
-    $('expList').innerHTML = experiences.map(function (x) {
-      return '<div class="exp-item" data-exp="' + GMS.esc(x.id) + '">' +
-        '<div class="exp-head"><strong>经历条目</strong>' +
-        '<button class="btn btn-sm btn-ghost" type="button" data-exp-del="' + GMS.esc(x.id) + '">删除</button></div>' +
+    $('expList').innerHTML = experiences.map(function (x, i) {
+      var id = GMS.esc(x.id);
+      return '<div class="exp-item" data-exp="' + id + '">' +
+        '<div class="exp-head"><strong>经历条目 ' + ('0' + (i + 1)).slice(-2) + '</strong>' +
+        '<div class="mini-actions">' +
+          '<button class="icon-btn" type="button" data-exp-up="' + id + '" aria-label="上移经历"' + (i === 0 ? ' disabled' : '') + '>' + GMS.icon('up') + '</button>' +
+          '<button class="icon-btn" type="button" data-exp-down="' + id + '" aria-label="下移经历"' + (i === experiences.length - 1 ? ' disabled' : '') + '>' + GMS.icon('down') + '</button>' +
+          '<button class="btn btn-sm btn-ghost" type="button" data-exp-del="' + id + '">删除</button>' +
+        '</div></div>' +
         '<div class="row-2">' +
-        '<div class="field"><label>起始时间</label><input type="month" id="expStart-' + GMS.esc(x.id) + '" value="' + GMS.esc(x.start) + '"></div>' +
-        '<div class="field"><label>结束时间（留空为至今）</label><input type="month" id="expEnd-' + GMS.esc(x.id) + '" value="' + GMS.esc(x.end) + '"></div>' +
+        '<div class="field"><label>起始时间</label><input type="month" id="expStart-' + id + '" value="' + GMS.esc(x.start) + '"></div>' +
+        '<div class="field"><label>结束时间（留空为至今）</label><input type="month" id="expEnd-' + id + '" value="' + GMS.esc(x.end) + '"></div>' +
         '</div>' +
         '<div class="row-2">' +
-        '<div class="field"><label>组织 / 公司</label><input id="expOrg-' + GMS.esc(x.id) + '" type="text" placeholder="例：示例科技" value="' + GMS.esc(x.org) + '"></div>' +
-        '<div class="field"><label>职位 / 角色</label><input id="expRole-' + GMS.esc(x.id) + '" type="text" placeholder="例：产品策划实习生" value="' + GMS.esc(x.role) + '"></div>' +
+        '<div class="field"><label>组织 / 公司</label><input id="expOrg-' + id + '" type="text" placeholder="例：示例科技" value="' + GMS.esc(x.org) + '"></div>' +
+        '<div class="field"><label>职位 / 角色</label><input id="expRole-' + id + '" type="text" placeholder="例：产品策划实习生" value="' + GMS.esc(x.role) + '"></div>' +
         '</div>' +
         '<div class="field" style="margin-bottom:0;"><label>经历要点</label>' +
-        '<textarea id="expSum-' + GMS.esc(x.id) + '" placeholder="做了什么、交付了什么、结果如何（尽量带数字）">' + GMS.esc(x.summary) + '</textarea></div>' +
+        '<textarea id="expSum-' + id + '" placeholder="做了什么、交付了什么、结果如何（尽量带数字）">' + GMS.esc(x.summary) + '</textarea></div>' +
         '</div>';
     }).join('');
-    $('expList').querySelectorAll('[data-exp-del]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-exp-del');
-        experiences = experiences.filter(function (x) { return x.id !== id; });
+  }
+
+  $('expList').addEventListener('click', function (e) {
+    var upBtn = e.target.closest('[data-exp-up]');
+    var downBtn = e.target.closest('[data-exp-down]');
+    var delBtn = e.target.closest('[data-exp-del]');
+    if (upBtn) {
+      var upId = upBtn.getAttribute('data-exp-up');
+      var ui = experiences.findIndex(function (x) { return x.id === upId; });
+      if (ui > 0) {
+        syncExpFromDom();
+        var item = experiences.splice(ui, 1)[0];
+        experiences.splice(ui - 1, 0, item);
         renderExpList(); renderPreview(); scheduleSave();
-        GMS.toast('已删除该经历条目');
+      }
+    } else if (downBtn) {
+      var dnId = downBtn.getAttribute('data-exp-down');
+      var di = experiences.findIndex(function (x) { return x.id === dnId; });
+      if (di >= 0 && di < experiences.length - 1) {
+        syncExpFromDom();
+        var it = experiences.splice(di, 1)[0];
+        experiences.splice(di + 1, 0, it);
+        renderExpList(); renderPreview(); scheduleSave();
+      }
+    } else if (delBtn) {
+      var id = delBtn.getAttribute('data-exp-del');
+      experiences = experiences.filter(function (x) { return x.id !== id; });
+      renderExpList(); renderPreview(); scheduleSave();
+      GMS.toast('已删除该经历条目');
+    }
+  });
+
+  function renderPhotos() {
+    var usage = GMS.blobUsage(blobs);
+    $('resumeQuota').textContent = GMS.quotaText(usage);
+    var avatarSrc = avatarKey && blobs[avatarKey] ? blobs[avatarKey] : '';
+    $('avatarSlot').innerHTML = avatarSrc
+      ? '<img src="' + GMS.esc(avatarSrc) + '" alt="证件照">'
+      : '<svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg>';
+    $('removeAvatar').hidden = !avatarSrc;
+    $('workPhotos').innerHTML = photoKeys.map(function (key, i) {
+      var src = blobs[key] || '';
+      return '<div class="img-slot">' +
+        (src ? '<img class="img-thumb" src="' + GMS.esc(src) + '" alt="工作照片 ' + (i + 1) + '">' : '') +
+        '<button type="button" data-photo-del="' + i + '" aria-label="删除照片">' + GMS.icon('x') + '</button></div>';
+    }).join('') || '<span class="hint" style="margin:0;">暂未上传工作照片</span>';
+    $('workPhotos').querySelectorAll('[data-photo-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var idx = Number(btn.getAttribute('data-photo-del'));
+        var key = photoKeys[idx];
+        if (!key) return;
+        photoKeys.splice(idx, 1);
+        delete blobs[key];
+        try { await GMS.deleteBlob(key); } catch (e) {}
+        renderPhotos(); renderPreview(); scheduleSave();
+        GMS.toast('已移除工作照片');
       });
     });
   }
 
   function renderPreview() {
     var p = collect();
-    var contacts = [p.contact.email, p.contact.phone, p.contact.wechat, p.contact.website].filter(Boolean);
-    var addr = [p.address.city, p.address.detail].filter(Boolean).join(' · ');
-    var html =
-      '<div class="paper-kicker mono">CURRICULUM VITAE · PERSONAL PROFILE</div>' +
-      '<div class="paper-name serif">' + GMS.esc(p.name || '待填写称呼') + '</div>' +
-      (p.alias ? '<div class="paper-alias mono">' + GMS.esc(p.alias) + '</div>' : '') +
-      (p.headline ? '<div class="paper-headline">' + GMS.esc(p.headline) + '</div>' : '') +
-      '<div class="paper-contact">' +
-        (p.direction ? '<span>方向：' + GMS.esc(p.direction) + '</span>' : '') +
-        contacts.map(function (c) { return '<span>' + GMS.esc(c) + '</span>'; }).join('') +
-        (addr ? '<span>地址：' + GMS.esc(addr) + '</span>' : '') +
-      '</div>';
-
-    var edu = p.education;
-    if (edu.school || edu.major || edu.period) {
-      html += '<div class="paper-sec"><h4>教育背景</h4>' +
-        '<div class="exp-line"><div class="exp-line-top"><span>' + GMS.esc([edu.school, edu.major].filter(Boolean).join(' · ')) + '</span>' +
-        '<span class="date">' + GMS.esc(edu.period) + '</span></div></div></div>';
-    }
-
-    html += '<div class="paper-sec"><h4>个人技能</h4>';
-    html += p.skills.length
-      ? '<div class="skill-tags">' + p.skills.map(function (s) { return '<span>' + GMS.esc(s) + '</span>'; }).join('') + '</div>'
-      : '<div class="paper-empty">暂未添加技能标签</div>';
-    html += '</div>';
-
-    html += '<div class="paper-sec"><h4>个人经历</h4>';
-    html += p.experiences.length ? p.experiences.map(function (x) {
-      var date = [x.start, x.end || '至今'].filter(Boolean).join(' — ');
-      return '<div class="exp-line"><div class="exp-line-top">' +
-        '<span>' + GMS.esc([x.org, x.role].filter(Boolean).join(' · ')) + '</span>' +
-        '<span class="date">' + GMS.esc(date) + '</span></div>' +
-        (x.summary ? '<p>' + GMS.esc(x.summary) + '</p>' : '') + '</div>';
-    }).join('') : '<div class="paper-empty">暂未添加经历条目</div>';
-    html += '</div>';
-
-    $('paperPreview').innerHTML = html;
+    $('paperPreview').innerHTML = GMS.buildResumeHTML(p, blobs, resumeStyle);
   }
 
   async function save(showFeedback) {
@@ -283,14 +389,14 @@ GMS.ready(function () {
       return false;
     }
     await GMS.saveProfile(p);
-    $('saveStatus').textContent = '已自动保存 · ' + stamp();
+    setStatus('已保存 · ' + GMS.fmtTime());
     if (showFeedback) GMS.toast('个人简介已保存');
     return true;
   }
 
   function scheduleSave() {
     clearTimeout(saveTimer);
-    $('saveStatus').textContent = '编辑中…';
+    setStatus('编辑中…');
     saveTimer = setTimeout(function () { save(false); }, 450);
   }
 
@@ -308,10 +414,13 @@ GMS.ready(function () {
     $('fSchool').value = (p.education && p.education.school) || '';
     $('fMajor').value = (p.education && p.education.major) || '';
     $('fPeriod').value = (p.education && p.education.period) || '';
-    skills = p.skills || [];
-    experiences = p.experiences || [];
-    renderSkills(); renderExpList(); renderPreview();
-    $('saveStatus').textContent = '已载入本地数据';
+    skills = (p.skills || []).slice();
+    experiences = (p.experiences || []).map(function (x) { return Object.assign({}, x); });
+    avatarKey = p.avatar || '';
+    photoKeys = (p.photos || []).slice();
+    resumeStyle = p.resumeStyle || 'classic';
+    renderStyleBar(); renderSkills(); renderExpList(); renderPhotos(); renderPreview();
+    setStatus('已载入 · ' + GMS.fmtTime());
   }
 
   function addSkill() {
@@ -331,36 +440,111 @@ GMS.ready(function () {
     renderExpList(); renderPreview(); scheduleSave();
     GMS.toast('已添加经历条目');
   });
+
+  /* ----- 照片上传（计入全站 10 张 / 3MB 配额） ----- */
+  $('pickAvatar').addEventListener('click', function () { $('avatarInput').click(); });
+  $('avatarInput').addEventListener('change', async function () {
+    var file = $('avatarInput').files && $('avatarInput').files[0];
+    $('avatarInput').value = '';
+    if (!file) return;
+    try {
+      var dataUrl = await GMS.compressImage(file, 600, 0.82);
+      var usage = GMS.blobUsage(blobs);
+      var oldBytes = avatarKey && blobs[avatarKey] ? GMS.blobBytes(blobs[avatarKey]) : 0;
+      if (!avatarKey && usage.count >= GMS.IMAGE_LIMIT) { GMS.toast('全站最多保存 10 张图片，可先删除其他图片'); return; }
+      if (usage.bytes - oldBytes + GMS.blobBytes(dataUrl) > GMS.IMAGE_TOTAL_BYTES) { GMS.toast('压缩后图片总量将超过 3MB，已取消上传'); return; }
+      var key = avatarKey || 'avatar';
+      await GMS.saveBlob(key, dataUrl);
+      blobs[key] = dataUrl;
+      avatarKey = key;
+      renderPhotos(); renderPreview(); scheduleSave();
+      GMS.toast('已更新证件照');
+    } catch (e) { GMS.toast(e.message); }
+  });
+  $('removeAvatar').addEventListener('click', async function () {
+    if (!avatarKey) return;
+    var key = avatarKey;
+    avatarKey = '';
+    delete blobs[key];
+    try { await GMS.deleteBlob(key); } catch (e) {}
+    renderPhotos(); renderPreview(); scheduleSave();
+    GMS.toast('已移除证件照');
+  });
+  $('pickWork').addEventListener('click', function () { $('workInput').click(); });
+  $('workInput').addEventListener('change', async function () {
+    var files = Array.prototype.slice.call($('workInput').files || []);
+    $('workInput').value = '';
+    if (!files.length) return;
+    var added = 0;
+    for (var i = 0; i < files.length; i++) {
+      try {
+        var url = await GMS.compressImage(files[i], 1200, 0.78);
+        var usage = GMS.blobUsage(blobs);
+        if (usage.count >= GMS.IMAGE_LIMIT) { GMS.toast('全站最多保存 10 张图片，多余的已跳过'); break; }
+        if (usage.bytes + GMS.blobBytes(url) > GMS.IMAGE_TOTAL_BYTES) { GMS.toast('压缩后图片总量超过 3MB，已停止上传'); break; }
+        var key = GMS.uid('photo');
+        await GMS.saveBlob(key, url);
+        blobs[key] = url;
+        photoKeys.push(key);
+        added++;
+      } catch (e) { GMS.toast(e.message); }
+    }
+    if (added) {
+      renderPhotos(); renderPreview(); scheduleSave();
+      GMS.toast('已添加 ' + added + ' 张工作照片');
+    }
+  });
+
   $('saveBtn').addEventListener('click', function () { save(true); });
   $('saveBtn2').addEventListener('click', function () { save(true); });
+
   $('printBtn').addEventListener('click', async function () {
     var ok = await save(true);
     if (!ok) return;
     var p = collect();
     var contacts = [p.contact.email, p.contact.phone, p.contact.wechat, p.contact.website].filter(Boolean);
-    var html = '<h1>' + GMS.esc(p.name) + '</h1>' +
-      '<div class="ps-sub">' + GMS.esc([p.direction, p.headline].filter(Boolean).join(' ｜ ')) + '</div>' +
-      '<div>' + contacts.map(GMS.esc).join(' · ') +
-      (p.address.city ? ' · ' + GMS.esc([p.address.city, p.address.detail].filter(Boolean).join(' ')) : '') + '</div>' +
-      ((p.education.school || p.education.major)
-        ? '<div class="ps-sec"><h2>教育背景</h2><div>' + GMS.esc([p.education.school, p.education.major, p.education.period].filter(Boolean).join(' · ')) + '</div></div>'
-        : '') +
-      '<div class="ps-sec"><h2>个人技能</h2><div>' + GMS.esc(p.skills.join(' / ') || '—') + '</div></div>' +
-      '<div class="ps-sec"><h2>个人经历</h2>' + (p.experiences.length ? p.experiences.map(function (x) {
-        return '<div class="ps-case"><h3>' + GMS.esc([x.org, x.role].filter(Boolean).join(' · ')) + '　<span style="font-size:9pt;color:#555">' +
-          GMS.esc([x.start, x.end || '至今'].filter(Boolean).join(' — ')) + '</span></h3>' +
-          '<div>' + GMS.esc(x.summary) + '</div></div>';
-      }).join('') : '<div>—</div>') + '</div>';
-    GMS.printSheet(html);
-    GMS.toast('已打开打印面板，选择「另存为 PDF」');
+    var addr = [p.address.city, p.address.detail].filter(Boolean).join(' · ');
+    var meta = [];
+    if (p.direction) meta.push('方向：' + p.direction);
+    meta = meta.concat(contacts);
+    if (addr) meta.push('地址：' + addr);
+
+    var coverStyle = 'minimal';
+    try { coverStyle = await GMS.getSetting('coverStyle', 'minimal'); } catch (e) {}
+    var html = '';
+    if ($('printCover').checked) {
+      html += GMS.buildCoverHTML({
+        coverStyle: coverStyle,
+        kicker: 'PORTFOLIO · RESUME · ' + new Date().getFullYear(),
+        title: p.name || '个人简历',
+        alias: p.alias || '',
+        line: p.headline || p.direction || '',
+        meta: meta
+      });
+    }
+    html += '<section class="ps-resume-wrap">' + GMS.buildResumeHTML(p, blobs, resumeStyle) + '</section>';
+
+    GMS.printSheet(html, (p.name || '未命名') + '-个人简历-' + GMS.todayStr());
+    GMS.toast('已打开打印面板：选「另存为 PDF」，建议勾选「背景图形」并取消「页眉和页脚」');
+  });
+
+  GMS.getSetting('printCover', true).then(function (v) {
+    $('printCover').checked = v !== false;
+  });
+  $('printCover').addEventListener('change', function () {
+    GMS.setSetting('printCover', $('printCover').checked);
   });
 
   document.querySelector('.panel').addEventListener('input', function (e) {
-    if (e.target.id === 'skillInput') return;
+    if (e.target.id === 'skillInput' || e.target.type === 'file') return;
     renderPreview(); scheduleSave();
   });
 
-  GMS.getProfile().then(function (p) { fill(p || GMS.emptyProfile()); });
+  GMS.mountThemePicker();
+  Promise.all([GMS.getProfile(), GMS.getBlobs()]).then(function (res) {
+    blobs = res[1] || {};
+    fill(res[0] || GMS.emptyProfile());
+  });
 });
 </script>
 </body>

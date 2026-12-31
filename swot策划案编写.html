@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="grid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策划案快速编写 · GitMeSomeIdea</title>
+<meta name="description" content="按流程顺序快速编写策划案：时间轴、SWOT、投入与完成情况，长按上下拖拽排序。">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<style>
+/* ===== 页面布局 ===== */
+.plan-main { max-width: 960px; margin: 0 auto; }
+.meta-card { margin-bottom: 22px; }
+.tpl-list { display: flex; flex-direction: column; gap: 18px; }
+.pl-empty {
+  border: 1px dashed var(--line); background: var(--surface); color: var(--ink-soft);
+  padding: 36px 24px; text-align: center; font-size: 14px; border-radius: var(--radius);
+}
+.panel-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pl-handle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 28px; color: var(--ink-soft); cursor: grab; flex: none; border-radius: var(--radius);
+}
+.pl-handle:hover { background: var(--surface); color: var(--ink); }
+.pl-handle .ico { width: 16px; height: 16px; }
+.pl-input-labels {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+  font-size: 11px; color: var(--ink-soft); margin-bottom: 4px;
+}
+.pl-input-labels span:last-child { text-align: center; }
+.pl-levels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pl-level {
+  font-size: 12px; padding: 5px 9px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-soft); border-radius: var(--radius); cursor: pointer; line-height: 1.3;
+  display: inline-flex; align-items: baseline; gap: 4px; transition: border-color .15s, background-color .15s;
+}
+.pl-level small { font-family: var(--font-mono); font-size: 10px; opacity: .8; }
+.pl-level:hover { border-color: var(--accent); color: var(--ink); }
+.pl-level.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+textarea.auto-grow { resize: none; overflow: hidden; }
+
+/* ===== 模板卡片 ===== */
+.pl-tpl {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.pl-tpl.active { border-color: var(--accent); }
+.pl-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-alt);
+  cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.pl-head:active { cursor: grabbing; }
+.pl-idx {
+  font-family: var(--font-mono); font-size: 12px; width: 26px; height: 26px; flex: none;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
+  border-radius: var(--radius);
+}
+.pl-head input {
+  border: 1px solid transparent; background: transparent; flex: 1; min-width: 0;
+  font-size: 16px; font-weight: 500; padding: 5px 8px; cursor: text;
+}
+.pl-head input:focus { background: var(--surface); border-color: var(--accent); }
+.pl-body { padding: 16px 18px 18px; }
+.pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 26px; }
+.pl-sec-title {
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; color: var(--accent);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.pl-sec-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.pl-field { margin-bottom: 0; }
+.pl-field label { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+.pl-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pl-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.pl-bar { height: 6px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.pl-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+.pl-out { margin-top: 8px; font-size: 13px; color: var(--accent); font-weight: 500; }
+.pl-out small { color: var(--ink-soft); font-weight: 400; }
+.pl-rate { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; }
+.pl-rate .pl-bar { flex: 1; margin-top: 0; }
+.pl-rate b { min-width: 46px; text-align: right; font-weight: 500; }
+
+.pl-swot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pl-swot .cell { position: relative; border: 1px solid var(--line); border-left-width: 3px; border-radius: var(--radius); overflow: hidden; }
+.pl-swot textarea { min-height: 76px; padding: 24px 10px 8px; font-size: 13.5px; background: transparent; border: 0; display: block; }
+.pl-swot textarea:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.pl-swot .cell::before {
+  position: absolute; top: 7px; left: 10px; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.04em; pointer-events: none; z-index: 1;
+}
+.pl-swot .S { border-left-color: var(--swot-s); background: color-mix(in srgb, var(--swot-s) 7%, var(--surface)); }
+.pl-swot .W { border-left-color: var(--swot-w); background: color-mix(in srgb, var(--swot-w) 7%, var(--surface)); }
+.pl-swot .O { border-left-color: var(--swot-o); background: color-mix(in srgb, var(--swot-o) 7%, var(--surface)); }
+.pl-swot .T { border-left-color: var(--swot-t); background: color-mix(in srgb, var(--swot-t) 8%, var(--surface)); }
+.pl-swot .S::before { content: "S · 优势"; color: var(--swot-s); }
+.pl-swot .W::before { content: "W · 劣势"; color: var(--swot-w); }
+.pl-swot .O::before { content: "O · 机会"; color: var(--swot-o); }
+.pl-swot .T::before { content: "T · 威胁"; color: var(--swot-t); }
+
+/* ===== 拖拽排序 ===== */
+.pl-tpl.dragging {
+  position: fixed; z-index: 60; margin: 0; pointer-events: none;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16); border-color: var(--accent); opacity: 0.97;
+}
+.pl-placeholder {
+  border: 1px dashed var(--accent); background: var(--surface-alt);
+  border-radius: var(--radius); opacity: 0.6;
+}
+body.pl-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+/* ===== 复盘抽屉 ===== */
+.pl-review {
+  position: fixed; top: 64px; right: 0; bottom: 0; width: 460px; max-width: 92vw; z-index: 40;
+  background: var(--surface); border-left: 1px solid var(--line);
+  transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+}
+.pl-review.open { transform: none; box-shadow: -8px 0 30px rgba(0, 0, 0, 0.08); }
+.pl-review header {
+  padding: 14px 18px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+}
+.pl-review header h2 { margin: 0; font-size: 16px; }
+.pl-review .body { flex: 1; overflow: auto; padding: 18px; }
+.pl-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.pl-kpi .k { background: var(--surface-alt); border: 1px solid var(--line); padding: 12px 14px; border-radius: var(--radius); }
+.pl-kpi .k span { font-size: 12px; color: var(--ink-soft); display: block; }
+.pl-kpi .k b { font-size: 22px; color: var(--accent); font-weight: 500; }
+.pl-kpi .k b small { font-size: 12px; color: var(--ink-soft); font-weight: 400; }
+.pl-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 18px; }
+.pl-table th, .pl-table td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.pl-table th:first-child, .pl-table td:first-child { text-align: left; }
+.pl-table th { color: var(--ink-soft); font-weight: 500; font-size: 12px; }
+.pl-tag { display: inline-block; padding: 1px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+.pl-tag.ok { color: var(--swot-s); border-color: var(--swot-s); }
+.pl-tag.warn { color: var(--swot-t); border-color: var(--swot-t); }
+.pl-tag.bad { color: var(--swot-w); border-color: var(--swot-w); }
+.pl-chart-wrap { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 6px; margin-bottom: 18px; }
+.pl-chart-y {
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 10px 0 34px; font-family: var(--font-mono); font-size: 10px;
+  color: var(--ink-soft); text-align: right; line-height: 1;
+}
+.pl-chart {
+  position: relative; display: flex; align-items: flex-end; gap: 10px; height: 156px; padding: 10px 4px 0;
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 100% 46px; background-position: 0 6px;
+}
+.pl-chart .col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.pl-chart .col .pair { display: flex; gap: 6px; align-items: flex-end; height: 96px; width: 100%; justify-content: center; }
+.pl-chart .bar { height: 100%; flex: 1; max-width: 34px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
+.pl-chart .bar b { font-family: var(--font-mono); font-size: 9.5px; font-weight: 400; color: var(--ink-soft); line-height: 1; white-space: nowrap; }
+.pl-chart .bar i { width: 100%; max-width: 16px; border-radius: 2px 2px 0 0; min-height: 2px; transition: height .3s; }
+.pl-chart .bar i.p { background: var(--surface-alt); border: 1px solid var(--line); }
+.pl-chart .bar i.a { background: var(--accent); }
+.pl-chart .col span {
+  font-size: 11px; color: var(--ink-soft); line-height: 1.3; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  word-break: break-word; max-width: 100%; min-height: 28px;
+}
+
+/* ===== 打印 ===== */
+#print-area { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body { background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .topbar, .section, .foot, .pl-review, #toast, #veil { display: none !important; }
+  #print-area { display: block; background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .p-cover { padding: 56px 0 36px; border-bottom: 2px solid var(--accent); margin-bottom: 22px; }
+  .p-cover h1 { font-family: var(--font-display); font-size: 26px; margin: 0 0 12px; font-weight: 500; }
+  .p-cover .meta { color: #555; font-size: 13px; line-height: 2; }
+  .p-sec { break-inside: avoid; margin-bottom: 20px; }
+  .p-sec h2 { font-family: var(--font-display); font-size: 16px; border-left: 4px solid var(--accent); padding-left: 10px; margin: 0 0 12px; font-weight: 500; }
+  .p-card { border: 1px solid #ddd; border-radius: 4px; padding: 12px 14px; margin-bottom: 12px; break-inside: avoid; }
+  .p-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+  .p-card .row { display: grid; grid-template-columns: 96px 1fr; gap: 5px 12px; font-size: 12px; }
+  .p-card .row dt { color: #777; }
+  .p-card .row dd { margin: 0; white-space: pre-wrap; }
+  .p-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .p-table th, .p-table td { border: 1px solid #ddd; padding: 5px 7px; text-align: right; }
+  .p-table th:first-child, .p-table td:first-child { text-align: left; }
+  .p-table thead { background: #f5f5f2; }
+  .page-break { break-after: page; }
+}
+
+@media (max-width: 980px) {
+  .pl-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .pl-row-2, .pl-row-3, .pl-swot { grid-template-columns: 1fr; }
+  .pl-body { padding: 14px; }
+  .pl-head { padding: 10px; gap: 8px; }
+  .pl-review { top: 0; }
+}
+</style>
+</head>
+<body data-page="plan">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="brand-mark"></span>GitMeSomeIdea</div>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="index.html">首页介绍</a>
+      <a href="resume.html">个人简历</a>
+      <a href="stars.html">STAR 案例</a>
+      <a href="swot策划案编写.html" class="active">策划案</a>
+    </nav>
+    <span class="save-status mono" id="saveStatus">准备中…</span>
+  </div>
+</header>
+
+<section class="section" style="padding-bottom:24px;">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-kicker mono">06 / PLAN WRITER</span>
+      <h2 class="serif">策划案快速编写</h2>
+    </div>
+    <p class="section-desc">按流程顺序编写策划案模板：时间轴、SWOT 分析、计划投入、目标成果与完成情况。<b>长按模板头部或按住左侧手柄即可上下拖拽排序</b>，顺序即流程顺序；模板主题在页面右上角切换。</p>
+    <div class="panel-actions">
+      <button class="btn btn-primary btn-sm" type="button" id="addBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>新增模板</button>
+      <button class="btn btn-sm" type="button" id="undoBtn"><svg class="ico" aria-hidden="true"><use href="#i-undo"></use></svg>撤销</button>
+      <button class="btn btn-sm" type="button" id="reviewBtn">数据复盘</button>
+      <button class="btn btn-sm" type="button" id="pdfBtn">导出 PDF</button>
+      <button class="btn btn-sm" type="button" id="xlsxBtn">导出 XLSX</button>
+      <details class="menu data-menu">
+        <summary class="btn btn-sm">数据管理<svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></summary>
+        <div class="menu-panel">
+          <button type="button" class="menu-item" id="jsonBtn">导出 JSON 备份</button>
+          <button type="button" class="menu-item" id="importBtn">导入 JSON</button>
+          <div class="menu-sep"></div>
+          <button type="button" class="menu-item danger" id="clearBtn">清空本地数据</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:8px;">
+  <div class="wrap">
+    <div class="plan-main">
+      <div class="panel meta-card">
+        <div class="panel-head">
+          <h3 class="serif">策划案信息</h3>
+          <div class="panel-head-right">
+            <span class="hint" style="margin:0;">换算标准</span>
+            <div class="segmented" id="hoursToggle" role="group" aria-label="人天换算标准">
+              <button type="button" data-hours="8" class="active">8h 工作日</button>
+              <button type="button" data-hours="24">24h 自然日</button>
+            </div>
+          </div>
+        </div>
+        <div class="pl-row-3">
+          <div class="pl-field">
+            <label for="metaTitle">策划案名称</label>
+            <input id="metaTitle" type="text" placeholder="例：2026 年度策划案">
+          </div>
+          <div class="pl-field">
+            <label for="metaAuthor">制作人</label>
+            <input id="metaAuthor" type="text" placeholder="姓名 / 团队">
+          </div>
+          <div class="pl-field">
+            <label for="metaDate">日期</label>
+            <input id="metaDate" type="date">
+          </div>
+        </div>
+      </div>
+
+      <div class="tpl-list" id="list"></div>
+      <div class="pl-empty" id="emptyState" hidden>还没有模板，点上方「新增模板」开始编写。</div>
+    </div>
+  </div>
+</section>
+
+<aside class="pl-review" id="review" aria-label="数据复盘">
+  <header>
+    <h2 class="serif">数据复盘</h2>
+    <div style="flex:1"></div>
+    <button class="btn btn-sm" type="button" id="closeReviewBtn">关闭</button>
+  </header>
+  <div class="body" id="review-body"></div>
+</aside>
+
+<div id="print-area"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="veil" id="veil">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">确认操作</h3>
+    <p id="confirmText"></p>
+    <div class="modal-footer">
+      <button class="btn btn-sm" type="button" id="confirmCancel">取消</button>
+      <button class="btn btn-sm btn-danger" type="button" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="file-input" accept=".json,application/json" hidden>
+
+<footer class="wrap foot">
+  <span>GitMeSomeIdea · 策划案快速编写</span>
+  <span class="foot-links">
+    <a href="https://github.com/BinLsama/GitMeSomeIdea" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"></use></svg>GitHub 仓库</a>
+    <a href="https://github.com/BinLsama/GitMeSomeIdea/issues" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>问题反馈</a>
+    <span class="mono">LOCAL FIRST · NO UPLOAD</span>
+  </span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
+        onerror="this.onerror=null;this.src='https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/schema.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/pagecolor.js"></script>
+<script>
+/* =========================================================
+ *  1. 状态与数据模型
+ * =======================================================*/
+const STORE_KEY = 'plan-flow';
+let state = {
+  meta: { title: '2026 年度策划案', author: '', date: today(), hoursPerDay: 8 },
+  nodes: [],
+  edges: [],
+  seq: 1
+};
+const PROGRESS_LEVELS = [
+  { v: 0, label: '未启动' },
+  { v: 25, label: '起步' },
+  { v: 50, label: '推进中' },
+  { v: 75, label: '收尾' },
+  { v: 100, label: '已完成' }
+];
+let history = [];
+let activeId = null;
+
+function today(){ return new Date().toISOString().slice(0, 10); }
+function uid(){
+  let id;
+  do { id = 'n' + (state.seq++); } while (state.nodes.some(n => n.id === id));
+  return id;
+}
+
+function newNode(){
+  return {
+    id: uid(),
+    title: '新策划模板',
+    timeline: { start: '', end: '', progress: 0 },
+    swot: { S: '', W: '', O: '', T: '' },
+    effort: { people: 1, amount: 1, unit: 'day' },
+    quant:  { people: 1, amount: 0, unit: 'day' },
+    target: '',
+    remark: ''
+  };
+}
+
+function normalizeState(raw){
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const list = Array.isArray(s.nodes) ? s.nodes : [];
+  let localSeq = 1;
+  const nodes = list.map(n => {
+    const id = String(n.id || ('n' + (localSeq++)));
+    return {
+      id: id,
+      title: String(n.title || ''),
+      timeline: {
+        start: String((n.timeline && n.timeline.start) || ''),
+        end: String((n.timeline && n.timeline.end) || ''),
+        progress: PROGRESS_LEVELS[nearestLevel(Number((n.timeline && n.timeline.progress) || 0))].v
+      },
+      swot: {
+        S: String((n.swot && n.swot.S) || ''), W: String((n.swot && n.swot.W) || ''),
+        O: String((n.swot && n.swot.O) || ''), T: String((n.swot && n.swot.T) || '')
+      },
+      effort: { people: Number((n.effort && n.effort.people) || 0), amount: Number((n.effort && n.effort.amount) || 0), unit: (n.effort && n.effort.unit) === 'hour' ? 'hour' : 'day' },
+      quant:  { people: Number((n.quant && n.quant.people) || 0),  amount: Number((n.quant && n.quant.amount) || 0),  unit: (n.quant && n.quant.unit) === 'hour' ? 'hour' : 'day' },
+      target: String(n.target || ''),
+      remark: String(n.remark || '')
+    };
+  });
+  return {
+    meta: {
+      title: String((s.meta && s.meta.title) || '2026 年度策划案'),
+      author: String((s.meta && s.meta.author) || ''),
+      date: String((s.meta && s.meta.date) || today()),
+      hoursPerDay: Number(s.meta && s.meta.hoursPerDay) === 24 ? 24 : 8
+    },
+    nodes: nodes,
+    edges: [],
+    seq: Math.max(Number(s.seq) || 0, nodes.length + 1)
+  };
+}
+
+/* ---------- 人天换算（默认 8h 工作日，可切换 24h 自然日） ---------- */
+function hoursPerDay(){ return state.meta.hoursPerDay === 24 ? 24 : 8; }
+function toPersonDays(people, amount, unit){
+  const p = Number(people) || 0;
+  const a = Number(amount) || 0;
+  return unit === 'hour' ? p * a / hoursPerDay() : p * a;
+}
+function fmtPD(people, amount, unit){
+  const pd = toPersonDays(people, amount, unit);
+  return `${trim(pd)} 人天 <small>(${trim(pd * hoursPerDay())} 小时)</small>`;
+}
+function nearestLevel(progress){
+  let idx = Math.round((Number(progress) || 0) / 25);
+  return Math.max(0, Math.min(PROGRESS_LEVELS.length - 1, idx));
+}
+function autoGrow(el){
+  if (!el || el.tagName !== 'TEXTAREA') return;
+  el.style.height = 'auto';
+  el.style.height = Math.max(el.scrollHeight, 76) + 'px';
+}
+function trim(n){ return (Math.round(n * 100) / 100).toString(); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* =========================================================
+ *  2. 渲染模板列表
+ * =======================================================*/
+const LIST = document.getElementById('list');
+
+function render(){
+  LIST.innerHTML = '';
+  state.nodes.forEach((n, i) => {
+    const el = document.createElement('article');
+    el.className = 'pl-tpl' + (n.id === activeId ? ' active' : '');
+    el.dataset.id = n.id;
+    el.innerHTML = cardHTML(n, i);
+    LIST.appendChild(el);
+    bindCard(el, n);
+  });
+  document.getElementById('emptyState').hidden = state.nodes.length > 0;
+  LIST.querySelectorAll('textarea.auto-grow').forEach(autoGrow);
+  fillMeta();
+  saveLocal();
+}
+
+function cardHTML(n, i){
+  const pd = toPersonDays(n.effort.people, n.effort.amount, n.effort.unit);
+  const ad = toPersonDays(n.quant.people, n.quant.amount, n.quant.unit);
+  const rate = pd > 0 ? Math.min(ad / pd, 2) : 0;
+  const pct = Math.min(rate * 100, 100);
+  const color = rate >= 1 ? 'var(--swot-s)' : rate >= 0.6 ? 'var(--swot-t)' : 'var(--swot-w)';
+  const lvIdx = nearestLevel(n.timeline.progress);
+
+  return `
+  <div class="pl-head" title="长按上下拖拽排序">
+    <span class="pl-handle" aria-hidden="true" title="按住拖动排序">${GMS.icon('grip')}</span>
+    <span class="pl-idx">${String(i + 1).padStart(2, '0')}</span>
+    <input data-f="title" value="${esc(n.title)}" placeholder="模板名称">
+    <button class="btn btn-sm btn-danger" type="button" data-act="del">${GMS.icon('trash')}删除</button>
+  </div>
+  <div class="pl-body">
+    <div class="pl-grid">
+      <div>
+        <div class="pl-sec-title"><i class="dot"></i>时间轴</div>
+        <div class="pl-row-2">
+          <input type="date" data-f="timeline.start" value="${esc(n.timeline.start)}" aria-label="开始日期">
+          <input type="date" data-f="timeline.end" value="${esc(n.timeline.end)}" aria-label="结束日期">
+        </div>
+        <div class="pl-levels" role="group" aria-label="时间进度（五档）">
+          ${PROGRESS_LEVELS.map((lv, idx) => `<button type="button" class="pl-level${idx === lvIdx ? ' active' : ''}" data-progress="${lv.v}" aria-pressed="${idx === lvIdx}">${lv.label}<small>${lv.v}%</small></button>`).join('')}
+        </div>
+        <div class="hint" data-out="progress">当前进度：${PROGRESS_LEVELS[lvIdx].v}%</div>
+      </div>
+
+      <div>
+        <div class="pl-sec-title"><i class="dot"></i>计划投入（人 / 天）</div>
+        <div class="pl-input-labels"><span>人数</span><span>时长</span><span>单位</span></div>
+        <div class="pl-row-3">
+          <input type="number" min="0" step="1" data-f="effort.people" value="${n.effort.people}" placeholder="人数" aria-label="计划人数">
+          <input type="number" min="0" step="0.5" data-f="effort.amount" value="${n.effort.amount}" placeholder="时长" aria-label="计划时长">
+          <select data-f="effort.unit" aria-label="计划单位">
+            <option value="day" ${n.effort.unit === 'day' ? 'selected' : ''}>天</option>
+            <option value="hour" ${n.effort.unit === 'hour' ? 'selected' : ''}>小时</option>
+          </select>
+        </div>
+        <div class="pl-out" data-out="effort">${fmtPD(n.effort.people, n.effort.amount, n.effort.unit)}</div>
+        <div class="pl-sec-title" style="margin-top:16px;"><i class="dot"></i>定量完成情况（人天）</div>
+        <div class="pl-input-labels"><span>实际人数</span><span>实际时长</span><span>单位</span></div>
+        <div class="pl-row-3">
+          <input type="number" min="0" step="1" data-f="quant.people" value="${n.quant.people}" placeholder="实际人数" aria-label="实际人数">
+          <input type="number" min="0" step="0.5" data-f="quant.amount" value="${n.quant.amount}" placeholder="实际时长" aria-label="实际时长">
+          <select data-f="quant.unit" aria-label="实际单位">
+            <option value="day" ${n.quant.unit === 'day' ? 'selected' : ''}>天</option>
+            <option value="hour" ${n.quant.unit === 'hour' ? 'selected' : ''}>小时</option>
+          </select>
+        </div>
+        <div class="pl-rate">
+          <div class="pl-bar"><i style="width:${pct}%;background:${color}"></i></div>
+          <b style="color:${color}" data-out="rate">${(rate * 100).toFixed(0)}%</b>
+        </div>
+        <div class="pl-out" data-out="quant" style="color:var(--ink-soft);font-weight:400">实际 ${fmtPD(n.quant.people, n.quant.amount, n.quant.unit)}</div>
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <div class="pl-sec-title"><i class="dot"></i>SWOT 分析</div>
+        <div class="pl-swot">
+          <div class="cell S"><textarea class="auto-grow" data-f="swot.S" placeholder="内部有利条件">${esc(n.swot.S)}</textarea></div>
+          <div class="cell W"><textarea class="auto-grow" data-f="swot.W" placeholder="内部限制或短板">${esc(n.swot.W)}</textarea></div>
+          <div class="cell O"><textarea class="auto-grow" data-f="swot.O" placeholder="外部可借力的机会">${esc(n.swot.O)}</textarea></div>
+          <div class="cell T"><textarea class="auto-grow" data-f="swot.T" placeholder="外部风险或威胁">${esc(n.swot.T)}</textarea></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="pl-sec-title"><i class="dot"></i>目标输出成果</div>
+        <textarea class="auto-grow" data-f="target" placeholder="交付物 / 里程碑 / 验收标准">${esc(n.target)}</textarea>
+      </div>
+      <div>
+        <div class="pl-sec-title"><i class="dot"></i>备注</div>
+        <textarea class="auto-grow" data-f="remark" placeholder="风险 / 依赖 / 待确认事项">${esc(n.remark)}</textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+ *  3. 卡片事件（输入同步 + 删除）
+ * =======================================================*/
+function bindCard(el, node){
+  el.addEventListener('input', e => {
+    const f = e.target.dataset.f;
+    if (!f) return;
+    const [g, k] = f.split('.');
+    if (k !== undefined) node[g][k] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
+    else node[g] = e.target.value;
+    if (e.target.classList.contains('auto-grow')) autoGrow(e.target);
+    refreshDerived(el, node);
+    saveLocal();
+  });
+  el.addEventListener('change', e => {
+    if (e.target.dataset.f === 'effort.unit' || e.target.dataset.f === 'quant.unit') refreshDerived(el, node);
+  });
+  el.addEventListener('click', e => {
+    const lv = e.target.closest('[data-progress]');
+    if (lv) {
+      node.timeline.progress = Number(lv.dataset.progress);
+      refreshDerived(el, node);
+      saveLocal();
+    }
+  });
+  el.addEventListener('pointerdown', () => setActive(node.id));
+  const del = el.querySelector('[data-act="del"]');
+  if (del) del.addEventListener('click', () => removeNode(node.id));
+}
+
+function refreshDerived(el, n){
+  const pd = toPersonDays(n.effort.people, n.effort.amount, n.effort.unit);
+  const ad = toPersonDays(n.quant.people, n.quant.amount, n.quant.unit);
+  const rate = pd > 0 ? ad / pd : 0;
+  const pct = Math.min(rate * 100, 100);
+  const color = rate >= 1 ? 'var(--swot-s)' : rate >= 0.6 ? 'var(--swot-t)' : 'var(--swot-w)';
+  const effort = el.querySelector('[data-out="effort"]');
+  const quant = el.querySelector('[data-out="quant"]');
+  const bar = el.querySelector('.pl-rate .pl-bar i');
+  const out = el.querySelector('[data-out="rate"]');
+  if (effort) effort.innerHTML = fmtPD(n.effort.people, n.effort.amount, n.effort.unit);
+  if (quant) quant.innerHTML = '实际 ' + fmtPD(n.quant.people, n.quant.amount, n.quant.unit);
+  if (bar) { bar.style.width = pct + '%'; bar.style.background = color; }
+  if (out) { out.textContent = (rate * 100).toFixed(0) + '%'; out.style.color = color; }
+  const lvIdx = nearestLevel(n.timeline.progress);
+  el.querySelectorAll('[data-progress]').forEach((b, idx) => {
+    b.classList.toggle('active', idx === lvIdx);
+    b.setAttribute('aria-pressed', idx === lvIdx ? 'true' : 'false');
+  });
+  const hint = el.querySelector('[data-out="progress"]');
+  if (hint) hint.textContent = '当前进度：' + PROGRESS_LEVELS[lvIdx].v + '%';
+}
+
+function setActive(id){
+  activeId = id;
+  document.querySelectorAll('.pl-tpl').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+}
+
+function fillMeta(){
+  document.getElementById('metaTitle').value = state.meta.title || '';
+  document.getElementById('metaAuthor').value = state.meta.author || '';
+  document.getElementById('metaDate').value = state.meta.date || '';
+  const hrs = hoursPerDay();
+  document.querySelectorAll('#hoursToggle [data-hours]').forEach(b => {
+    const on = Number(b.dataset.hours) === hrs;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+['metaTitle', 'metaAuthor', 'metaDate'].forEach(id => {
+  document.getElementById(id).addEventListener('input', e => {
+    const key = { metaTitle: 'title', metaAuthor: 'author', metaDate: 'date' }[id];
+    state.meta[key] = e.target.value;
+    saveLocal();
+  });
+});
+document.getElementById('hoursToggle').addEventListener('click', e => {
+  const btn = e.target.closest('[data-hours]');
+  if (!btn) return;
+  const val = Number(btn.dataset.hours) === 24 ? 24 : 8;
+  if (val === hoursPerDay()) return;
+  pushHistory();
+  state.meta.hoursPerDay = val;
+  render();
+  toast('人天换算已切换为 ' + val + ' 小时 / 人天');
+});
+
+/* =========================================================
+ *  4. 长按上下拖拽排序
+ * =======================================================*/
+function initSort(){
+  LIST.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const head = e.target.closest('.pl-head');
+    if (!head) return;
+    if (e.target.closest('input, textarea, select, button')) return;
+    const card = head.closest('.pl-tpl');
+    if (!card) return;
+    setActive(card.dataset.id);
+
+    const isHandle = !!e.target.closest('.pl-handle');
+    const sx = e.clientX, sy = e.clientY;
+    let started = false;
+    let timer = null;
+
+    const clear = () => {
+      clearTimeout(timer);
+      document.removeEventListener('pointermove', onPreMove, true);
+      document.removeEventListener('pointerup', onPreUp, true);
+      document.removeEventListener('pointercancel', onPreUp, true);
+    };
+    const onPreMove = ev => {
+      if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) clear();
+    };
+    const onPreUp = () => { if (!started) clear(); };
+    const begin = () => {
+      if (started) return;
+      started = true;
+      clear();
+      startDrag(card, e.pointerId, e.clientY);
+    };
+
+    document.addEventListener('pointermove', onPreMove, true);
+    document.addEventListener('pointerup', onPreUp, true);
+    document.addEventListener('pointercancel', onPreUp, true);
+
+    if (isHandle) begin();               // 手柄：按下即拖
+    else timer = setTimeout(begin, 320); // 头部：长按 320ms
+  });
+}
+
+function startDrag(card, pointerId, startY){
+  const rect = card.getBoundingClientRect();
+  const offsetY = startY - rect.top;
+  const ph = document.createElement('div');
+  ph.className = 'pl-placeholder';
+  ph.style.height = rect.height + 'px';
+  card.parentNode.insertBefore(ph, card);
+
+  card.classList.add('dragging');
+  card.style.width = rect.width + 'px';
+  card.style.left = rect.left + 'px';
+  card.style.top = rect.top + 'px';
+  document.body.classList.add('pl-dragging');
+  try { card.setPointerCapture(pointerId); } catch (err) {}
+
+  const blockTouch = ev => ev.preventDefault();
+  document.addEventListener('touchmove', blockTouch, { passive: false });
+
+  const onMove = ev => {
+    card.style.top = (ev.clientY - offsetY) + 'px';
+    if (ev.clientY < 70) window.scrollBy(0, -14);
+    else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+
+    const items = [...LIST.querySelectorAll('.pl-tpl:not(.dragging), .pl-placeholder')];
+    let target = null;
+    for (const el of items){
+      const r = el.getBoundingClientRect();
+      if (ev.clientY < r.top + r.height / 2){ target = el; break; }
+    }
+    if (target) LIST.insertBefore(ph, target);
+    else LIST.appendChild(ph);
+  };
+
+  const onUp = () => {
+    document.removeEventListener('pointermove', onMove, true);
+    document.removeEventListener('pointerup', onUp, true);
+    document.removeEventListener('pointercancel', onUp, true);
+    document.removeEventListener('touchmove', blockTouch);
+    document.body.classList.remove('pl-dragging');
+    card.classList.remove('dragging');
+    card.style.cssText = '';
+    ph.replaceWith(card);
+
+    const order = [...LIST.querySelectorAll('.pl-tpl')].map(el => el.dataset.id);
+    const map = new Map(state.nodes.map(n => [n.id, n]));
+    const next = order.map(id => map.get(id)).filter(Boolean);
+    if (next.length === state.nodes.length && next.some((n, i) => n.id !== state.nodes[i].id)){
+      pushHistory();
+      state.nodes = next;
+      render();
+      toast('顺序已更新');
+    }
+  };
+
+  document.addEventListener('pointermove', onMove, true);
+  document.addEventListener('pointerup', onUp, true);
+  document.addEventListener('pointercancel', onUp, true);
+}
+
+/* =========================================================
+ *  5. 模板增删
+ * =======================================================*/
+function addNode(){
+  pushHistory();
+  const node = newNode();
+  state.nodes.push(node);
+  activeId = node.id;
+  render();
+  const el = LIST.querySelector(`.pl-tpl[data-id="${node.id}"]`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('已新增模板，填写后自动保存');
+}
+
+function removeNode(id){
+  const n = state.nodes.find(x => x.id === id);
+  if (!n) return;
+  confirmDialog('删除模板', `确定删除「${n.title || '未命名模板'}」吗？此操作可用「撤销」恢复。`, '删除').then(ok => {
+    if (!ok) return;
+    pushHistory();
+    state.nodes = state.nodes.filter(x => x.id !== id);
+    if (activeId === id) activeId = null;
+    render();
+    toast('模板已删除');
+  });
+}
+
+/* =========================================================
+ *  6. 复盘面板
+ * =======================================================*/
+function openReview(){
+  document.getElementById('review').classList.add('open');
+  renderReview();
+}
+function closeReview(){ document.getElementById('review').classList.remove('open'); }
+
+function stats(){
+  let plan = 0, actual = 0;
+  const rows = state.nodes.map(n => {
+    const p = toPersonDays(n.effort.people, n.effort.amount, n.effort.unit);
+    const a = toPersonDays(n.quant.people, n.quant.amount, n.quant.unit);
+    plan += p; actual += a;
+    return { n, p, a, rate: p > 0 ? a / p : 0 };
+  });
+  return { plan, actual, rows, rate: plan > 0 ? actual / plan : 0 };
+}
+
+function renderReview(){
+  const { plan, actual, rows, rate } = stats();
+  const diff = actual - plan;
+
+  const kpi = `
+  <div class="pl-kpi">
+    <div class="k"><span>计划总投入</span><b>${trim(plan)}<small> 人天</small></b></div>
+    <div class="k"><span>实际总投入</span><b>${trim(actual)}<small> 人天</small></b></div>
+    <div class="k"><span>整体完成率</span><b>${(rate * 100).toFixed(1)}<small>%</small></b></div>
+    <div class="k"><span>偏差</span><b>${diff > 0 ? '+' : ''}${trim(diff)}<small> 人天</small></b></div>
+  </div>`;
+
+  const table = `
+  <table class="pl-table">
+    <thead><tr><th>模板</th><th>计划人天</th><th>实际人天</th><th>完成率</th><th>状态</th></tr></thead>
+    <tbody>
+      ${rows.map(r => {
+        const cls = r.rate >= 1 ? 'ok' : r.rate >= .6 ? 'warn' : 'bad';
+        const label = r.rate >= 1 ? '达成' : r.rate >= .6 ? '滞后' : '风险';
+        return `<tr>
+          <td>${esc(r.n.title)}</td>
+          <td>${trim(r.p)}</td>
+          <td>${trim(r.a)}</td>
+          <td>${(r.rate * 100).toFixed(0)}%</td>
+          <td><span class="pl-tag ${cls}">${label}</span></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--ink-soft)">暂无模板</td></tr>'}
+    </tbody>
+  </table>`;
+
+  const maxPD = Math.max(...rows.map(r => Math.max(r.p, r.a)), 1);
+  const chart = `
+  <div class="pl-sec-title" style="margin-bottom:8px"><i class="dot"></i>计划 / 实际对比（人天）</div>
+  <div class="pl-chart-wrap">
+    <div class="pl-chart-y" aria-hidden="true"><span>${trim(maxPD)}</span><span>${trim(maxPD / 2)}</span><span>0</span></div>
+    <div class="pl-chart">
+      ${rows.map(r => `
+        <div class="col" title="${esc(r.n.title || '')}：计划 ${trim(r.p)} 人天 / 实际 ${trim(r.a)} 人天">
+          <div class="pair">
+            <div class="bar"><b>${trim(r.p)}</b><i class="p" style="height:${Math.max(r.p / maxPD * 100, 2)}%"></i></div>
+            <div class="bar"><b>${trim(r.a)}</b><i class="a" style="height:${Math.max(r.a / maxPD * 100, 2)}%"></i></div>
+          </div>
+          <span>${esc(r.n.title || '未命名')}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+
+  document.getElementById('review-body').innerHTML =
+    kpi + chart + table +
+    `<p style="font-size:12px;color:var(--ink-soft);line-height:1.8">
+      换算规则：人天 = 人数 × 时长；时长为「小时」时按 ${hoursPerDay()} 小时 / 人天折算（当前：${hoursPerDay() === 8 ? '8h 工作日' : '24h 自然日'}）。<br>
+      <i style="display:inline-block;width:10px;height:10px;background:var(--surface-alt);border:1px solid var(--line);margin:0 4px 0 6px"></i>计划
+      <i style="display:inline-block;width:10px;height:10px;background:var(--accent);margin:0 4px 0 10px"></i>实际
+    </p>`;
+}
+
+/* =========================================================
+ *  7. PDF 导出（打印）
+ * =======================================================*/
+function exportPDF(){
+  const { plan, actual, rows, rate } = stats();
+  const area = document.getElementById('print-area');
+
+  const cover = `
+  <div class="p-cover">
+    <h1>${esc(state.meta.title)}</h1>
+    <div class="meta">
+      制作人：${esc(state.meta.author || '—')}　|　日期：${esc(state.meta.date)}<br>
+      计划总投入：${trim(plan)} 人天　|　实际总投入：${trim(actual)} 人天　|　完成率：${(rate * 100).toFixed(1)}%　|　换算：${hoursPerDay()} 小时/人天
+    </div>
+  </div>`;
+
+  const cards = state.nodes.map((n, i) => {
+    const p = toPersonDays(n.effort.people, n.effort.amount, n.effort.unit);
+    const a = toPersonDays(n.quant.people, n.quant.amount, n.quant.unit);
+    const r = p > 0 ? a / p : 0;
+    return `
+    <div class="p-card">
+      <h3>${String(i + 1).padStart(2, '0')}. ${esc(n.title)}</h3>
+      <dl class="row">
+        <dt>时间轴</dt><dd>${esc(n.timeline.start) || '—'} ~ ${esc(n.timeline.end) || '—'}（${PROGRESS_LEVELS[nearestLevel(n.timeline.progress)].label} ${PROGRESS_LEVELS[nearestLevel(n.timeline.progress)].v}%）</dd>
+        <dt>SWOT</dt><dd><b>S</b> ${esc(n.swot.S) || '—'}<br><b>W</b> ${esc(n.swot.W) || '—'}<br><b>O</b> ${esc(n.swot.O) || '—'}<br><b>T</b> ${esc(n.swot.T) || '—'}</dd>
+        <dt>计划投入</dt><dd>${trim(p)} 人天（${trim(p * hoursPerDay())} 小时）</dd>
+        <dt>目标输出成果</dt><dd>${esc(n.target) || '—'}</dd>
+        <dt>定量完成情况</dt><dd>实际 ${trim(a)} 人天（${trim(a * hoursPerDay())} 小时）→ 完成率 ${(r * 100).toFixed(1)}%</dd>
+        <dt>备注</dt><dd>${esc(n.remark) || '—'}</dd>
+      </dl>
+    </div>`;
+  }).join('');
+
+  const summary = `
+  <div class="p-sec">
+    <h2>数据复盘汇总</h2>
+    <table class="p-table">
+      <thead><tr><th>模板</th><th>计划人天</th><th>实际人天</th><th>偏差</th><th>完成率</th><th>状态</th></tr></thead>
+      <tbody>
+        ${rows.map(r => {
+          const cls = r.rate >= 1 ? '达成' : r.rate >= .6 ? '滞后' : '风险';
+          return `<tr>
+            <td>${esc(r.n.title)}</td>
+            <td>${trim(r.p)}</td>
+            <td>${trim(r.a)}</td>
+            <td>${(r.a - r.p) > 0 ? '+' : ''}${trim(r.a - r.p)}</td>
+            <td>${(r.rate * 100).toFixed(0)}%</td>
+            <td>${cls}</td>
+          </tr>`;
+        }).join('')}
+        <tr style="font-weight:500">
+          <td>合计</td><td>${trim(plan)}</td><td>${trim(actual)}</td>
+          <td>${(actual - plan) > 0 ? '+' : ''}${trim(actual - plan)}</td>
+          <td>${(rate * 100).toFixed(1)}%</td><td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`;
+
+  area.innerHTML = cover + `<div class="page-break"></div>` +
+                   summary +
+                   `<div class="p-sec"><h2>模板详情</h2>${cards || '<div>暂无模板</div>'}</div>`;
+  setTimeout(() => window.print(), 80);
+  toast('已打开打印面板：选「另存为 PDF」，建议取消「页眉和页脚」');
+}
+
+/* =========================================================
+ *  8. XLSX / CSV 导出
+ * =======================================================*/
+function r2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+
+function exportXLSX(){
+  if (typeof XLSX === 'undefined'){
+    toast('XLSX 库未加载，已降级为 CSV 导出');
+    exportCSV();
+    return;
+  }
+  const { plan, actual, rows, rate } = stats();
+  const wb = XLSX.utils.book_new();
+
+  const head1 = [
+    '序号', '模板名称', '开始日期', '结束日期', '时间进度(%)',
+    'S 优势', 'W 劣势', 'O 机会', 'T 威胁',
+    '计划人数', '计划时长', '计划单位', '计划人天',
+    '目标输出成果',
+    '实际人数', '实际时长', '实际单位', '实际人天', '完成率(%)', '状态',
+    '备注'
+  ];
+  const aoa1 = [head1];
+  rows.forEach((r, i) => {
+    const n = r.n;
+    const status = r.rate >= 1 ? '达成' : r.rate >= .6 ? '滞后' : '风险';
+    aoa1.push([
+      i + 1, n.title,
+      n.timeline.start || '', n.timeline.end || '', PROGRESS_LEVELS[nearestLevel(n.timeline.progress)].label,
+      n.swot.S, n.swot.W, n.swot.O, n.swot.T,
+      n.effort.people, n.effort.amount,
+      n.effort.unit === 'day' ? '天' : '小时',
+      r2(r.p), n.target,
+      n.quant.people, n.quant.amount,
+      n.quant.unit === 'day' ? '天' : '小时',
+      r2(r.a), r2(r.rate * 100), status,
+      n.remark
+    ]);
+  });
+  aoa1.push(['合计', '', '', '', '', '', '', '', '', '', '', '', r2(plan), '', '', '', '', r2(actual), r2(rate * 100), '', '']);
+
+  const ws1 = XLSX.utils.aoa_to_sheet(aoa1);
+  ws1['!cols'] = [
+    { wch: 5 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 11 },
+    { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 22 },
+    { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 10 },
+    { wch: 30 },
+    { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 8 },
+    { wch: 26 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws1, '模板明细');
+
+  const aoa2 = [
+    ['数据复盘汇总'],
+    ['策划案名称', state.meta.title],
+    ['制作人', state.meta.author || '—'],
+    ['日期', state.meta.date],
+    ['换算标准', hoursPerDay() + ' 小时/人天'],
+    [],
+    ['计划总投入(人天)', r2(plan)],
+    ['实际总投入(人天)', r2(actual)],
+    ['整体完成率(%)', r2(rate * 100)],
+    ['偏差(人天)', r2(actual - plan)],
+    [],
+    ['模板对比'],
+    ['模板', '计划人天', '实际人天', '偏差', '完成率(%)', '状态']
+  ];
+  rows.forEach(r => {
+    aoa2.push([r.n.title, r2(r.p), r2(r.a), r2(r.a - r.p), r2(r.rate * 100), r.rate >= 1 ? '达成' : r.rate >= .6 ? '滞后' : '风险']);
+  });
+  aoa2.push(['合计', r2(plan), r2(actual), r2(actual - plan), r2(rate * 100), '—']);
+  const ws2 = XLSX.utils.aoa_to_sheet(aoa2);
+  ws2['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }];
+  XLSX.utils.book_append_sheet(wb, ws2, '复盘汇总');
+
+  const aoa3 = [['模板名称', '开始日期', '结束日期', '五档进度', '备注']];
+  state.nodes.forEach(n => aoa3.push([n.title, n.timeline.start || '', n.timeline.end || '', PROGRESS_LEVELS[nearestLevel(n.timeline.progress)].label + ' ' + PROGRESS_LEVELS[nearestLevel(n.timeline.progress)].v + '%', n.remark]));
+  const ws3 = XLSX.utils.aoa_to_sheet(aoa3);
+  ws3['!cols'] = [{ wch: 20 }, { wch: 12 }, { wch: 12 }, { wch: 11 }, { wch: 26 }];
+  XLSX.utils.book_append_sheet(wb, ws3, '时间轴');
+
+  XLSX.writeFile(wb, (state.meta.title || '策划案') + '_数据_' + today() + '.xlsx');
+  toast('已导出 XLSX（3 个工作表）');
+}
+
+function exportCSV(){
+  const { rows } = stats();
+  const head = ['序号', '模板名称', '开始日期', '结束日期', '进度(%)', 'S', 'W', 'O', 'T',
+    '计划人数', '计划时长', '计划单位', '计划人天', '目标输出成果',
+    '实际人数', '实际时长', '实际单位', '实际人天', '完成率(%)', '状态', '备注'];
+  const lines = [head];
+  rows.forEach((r, i) => {
+    const n = r.n;
+    lines.push([
+      i + 1, n.title, n.timeline.start, n.timeline.end, PROGRESS_LEVELS[nearestLevel(n.timeline.progress)].label,
+      n.swot.S, n.swot.W, n.swot.O, n.swot.T,
+      n.effort.people, n.effort.amount,
+      n.effort.unit === 'day' ? '天' : '小时', r2(r.p), n.target,
+      n.quant.people, n.quant.amount,
+      n.quant.unit === 'day' ? '天' : '小时', r2(r.a), r2(r.rate * 100),
+      r.rate >= 1 ? '达成' : r.rate >= .6 ? '滞后' : '风险', n.remark
+    ]);
+  });
+  const csv = lines.map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.meta.title || '策划案') + '_数据_' + today() + '.csv';
+  a.click();
+  toast('已导出 CSV');
+}
+
+/* =========================================================
+ *  9. 撤销 / 本地存储 / 导入导出
+ * =======================================================*/
+function pushHistory(){
+  history.push(JSON.stringify(state));
+  if (history.length > 40) history.shift();
+}
+function undo(){
+  if (!history.length){ toast('没有可撤销的操作'); return; }
+  state = JSON.parse(history.pop());
+  activeId = null;
+  render();
+  toast('已撤销');
+}
+
+let saveTimer;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    const d = new Date();
+    const stamp = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    const el = document.getElementById('saveStatus');
+    if (el) el.textContent = '已保存 · ' + stamp;
+  }, 300);
+}
+function loadLocal(){
+  try {
+    const s = localStorage.getItem(STORE_KEY);
+    if (s){ state = normalizeState(JSON.parse(s)); return true; }
+  } catch (e) {}
+  return false;
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.meta.title || 'plan') + '.json';
+  a.click();
+  toast('已导出 JSON 备份');
+}
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('file-input').click());
+document.getElementById('file-input').addEventListener('change', e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      pushHistory();
+      state = normalizeState(JSON.parse(rd.result));
+      activeId = null;
+      render();
+      toast('导入成功');
+    } catch (err) { toast('文件格式有误'); }
+  };
+  rd.readAsText(f);
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  confirmDialog('清空本地数据', '将删除本页面在浏览器中保存的全部策划案内容，并恢复示例模板。确定继续吗？', '清空数据').then(ok => {
+    if (!ok) return;
+    pushHistory();
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = normalizeState({});
+    seedDemo();
+    activeId = null;
+    render();
+    toast('已清空并恢复示例模板');
+  });
+});
+
+/* =========================================================
+ *  10. 提示 / 确认 / 快捷键 / 主题
+ * =======================================================*/
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+GMS.toast = toast;
+
+let confirmResolve = null;
+function confirmDialog(title, text, okText){
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmOk').textContent = okText || '确认';
+  document.getElementById('veil').classList.add('open');
+  return new Promise(resolve => { confirmResolve = resolve; });
+}
+function closeConfirm(result){
+  document.getElementById('veil').classList.remove('open');
+  if (confirmResolve){
+    const fn = confirmResolve;
+    confirmResolve = null;
+    fn(result);
+  }
+}
+document.getElementById('confirmCancel').addEventListener('click', () => closeConfirm(false));
+document.getElementById('confirmOk').addEventListener('click', () => closeConfirm(true));
+document.getElementById('veil').addEventListener('click', e => {
+  if (e.target.id === 'veil') closeConfirm(false);
+});
+
+GMS.applyTheme = async function(id){
+  const valid = ['grid', 'editorial', 'pulse', 'sunrise', 'mono'].includes(id) ? id : 'grid';
+  document.documentElement.setAttribute('data-theme', valid);
+  try { await GMS.setSetting('theme', valid); } catch (e) { try { localStorage.setItem('gms-theme', valid); } catch (e2) {} }
+  if (GMS.syncPageColors) { try { await GMS.syncPageColors(valid); } catch (e2) {} }
+  return valid;
+};
+
+document.addEventListener('keydown', e => {
+  const typing = /input|textarea|select/i.test(document.activeElement.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); exportPDF(); }
+  if (e.key === 'Delete' && activeId && !typing) removeNode(activeId);
+  if (e.key === 'Escape'){ closeConfirm(false); closeReview(); }
+});
+
+/* =========================================================
+ *  11. 初始化
+ * =======================================================*/
+function seedDemo(){
+  const a = newNode();
+  a.title = '需求调研';
+  a.timeline = { start: '2026-03-01', end: '2026-03-07', progress: 100 };
+  a.swot = { S: '内部已有用户访谈素材', W: '样本量偏小', O: '行业报告可补充', T: '竞品提前发布' };
+  a.effort = { people: 2, amount: 3, unit: 'day' };
+  a.quant  = { people: 2, amount: 6, unit: 'hour' };
+  a.target = '《需求调研报告》1 份\n用户画像 3 类\n验收：评审通过';
+  a.remark = '需市场部配合提供竞品资料';
+
+  const b = newNode();
+  b.title = '方案设计';
+  b.timeline = { start: '2026-03-08', end: '2026-03-15', progress: 60 };
+  b.swot = { S: '技术栈成熟', W: '排期紧张', O: '可复用组件', T: '第三方接口变更' };
+  b.effort = { people: 3, amount: 5, unit: 'day' };
+  b.quant  = { people: 3, amount: 30, unit: 'hour' };
+  b.target = '原型图 + 技术方案文档\n验收：内部评审通过';
+  b.remark = '依赖调研结论';
+
+  const c = newNode();
+  c.title = 'MVP 范围定义';
+  c.timeline = { start: '2026-03-16', end: '2026-03-20', progress: 20 };
+  c.swot = { S: '方法论清晰（目标 → 候选功能 → RICE → MoSCoW → 上线标准）', W: '评估依赖历史数据', O: '可复用 PRD-MVP 模板', T: '范围膨胀导致验证失焦' };
+  c.effort = { people: 2, amount: 2, unit: 'day' };
+  c.quant  = { people: 2, amount: 1, unit: 'day' };
+  c.target = 'PRD-MVP 文档：目标与假设 / 范围定义 / 验收标准 / 发布计划 / 指标面板 / 复盘记录';
+  c.remark = '验收清单：主路径 100% 可达；埋点与设计一致；阈值与样本已确认；回滚策略可触发';
+
+  state.nodes = [a, b, c];
+}
+
+async function init(){
+  if (!loadLocal()){
+    state = normalizeState({});
+    seedDemo();
+  }
+  initSort();
+  render();
+  let theme = 'grid';
+  try {
+    await GMS.open();
+    theme = await GMS.getSetting('theme', 'grid');
+  } catch (e) {
+    try { theme = localStorage.getItem('gms-theme') || 'grid'; } catch (e2) {}
+  }
+  await GMS.applyTheme(theme);
+  GMS.mountThemePicker();
+}
+init();
+
+document.getElementById('addBtn').addEventListener('click', addNode);
+document.getElementById('undoBtn').addEventListener('click', undo);
+document.getElementById('reviewBtn').addEventListener('click', openReview);
+document.getElementById('closeReviewBtn').addEventListener('click', closeReview);
+document.getElementById('pdfBtn').addEventListener('click', exportPDF);
+document.getElementById('xlsxBtn').addEventListener('click', exportXLSX);
+document.getElementById('jsonBtn').addEventListener('click', exportJSON);
+</script>
+</body>
+</html>

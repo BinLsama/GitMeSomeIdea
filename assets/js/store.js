@@ -132,9 +132,10 @@ window.GMS = window.GMS || {};
     var cases = await GMS.getCases();
     var blobs = await GMS.getBlobs();
     var theme = await GMS.getSetting('theme', 'grid');
+    var coverStyle = await GMS.getSetting('coverStyle', 'minimal');
     return {
       schemaVersion: GMS.SCHEMA_VERSION,
-      settings: { theme: theme },
+      settings: { theme: theme, coverStyle: coverStyle },
       profile: profile || GMS.emptyProfile(),
       cases: cases,
       blobs: blobs
@@ -157,6 +158,9 @@ window.GMS = window.GMS || {};
     var theme = data.settings && data.settings.theme ? data.settings.theme : 'grid';
     if (!GMS.THEMES.some(function (t) { return t.id === theme; })) theme = 'grid';
     await GMS.setSetting('theme', theme);
+    var coverStyle = data.settings && data.settings.coverStyle ? data.settings.coverStyle : 'minimal';
+    if (['minimal', 'editorial', 'vivid'].indexOf(coverStyle) < 0) coverStyle = 'minimal';
+    await GMS.setSetting('coverStyle', coverStyle);
   };
 
   GMS.loadSample = async function () {

@@ -1,5 +1,41 @@
 /* GitMeSomeIdea · 5 套平面设计模板主题变量
-   只借鉴版式语言与配色节奏，装饰全部由 CSS / SVG 自绘 */
+   只借鉴版式语言与配色节奏，装饰全部由 CSS / SVG 自绘
+   字体：阿里巴巴普惠体 3.0（GB2312 子集 woff2，来源见 README） */
+
+@font-face {
+  font-family: "Alibaba PuHuiTi 3.0";
+  src: url("../fonts/AlibabaPuHuiTi3-Regular.subset.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Alibaba PuHuiTi 3.0";
+  src: url("../fonts/AlibabaPuHuiTi3-Medium.subset.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+/* 数字专用粗体：仅含数字与少量符号，按 unicode-range 命中，位数越大用越重的字重 */
+@font-face {
+  font-family: "Alibaba PuHuiTi 3.0";
+  src: url("../fonts/AlibabaPuHuiTi3-ExtraBold.digits.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0030-0039, U+0025, U+002B, U+002C, U+002D, U+002E, U+004B, U+0057, U+004D;
+}
+@font-face {
+  font-family: "Alibaba PuHuiTi 3.0";
+  src: url("../fonts/AlibabaPuHuiTi3-Black.digits.woff2") format("woff2");
+  font-weight: 900; font-style: normal; font-display: swap;
+  unicode-range: U+0030-0039, U+0025, U+002B, U+002C, U+002D, U+002E, U+004B, U+0057, U+004D;
+}
+
+:root {
+  --font-sans: "Alibaba PuHuiTi 3.0", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 语义色：危险操作 + SWOT 四色（跨主题保持一致，彼此色相拉开） */
+  --danger: #B23A32;
+  --danger-soft: #F3E1DE;
+  --swot-s: #23784B;
+  --swot-w: #B23B2C;
+  --swot-o: #25608C;
+  --swot-t: #8E5810;
+}
 
 :root,
 [data-theme="grid"] {
@@ -14,9 +50,13 @@
   --accent-2: #8C704D;
   --hero-bg: #E4E0D0;
   --hero-ink: #2E2C22;
+  --hero-em: #6B5232;
+  --accent-text: #4F5D3C;
+  --hero-btn-bg: #5B6B45;
+  --hero-btn-ink: #FAF8F0;
   --radius: 2px;
-  --font-display: "Songti SC", "Noto Serif SC", Georgia, serif;
-  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --font-mono: "Consolas", "SFMono-Regular", monospace;
   --shadow: none;
 }
@@ -33,9 +73,13 @@
   --accent-2: #E3B23C;
   --hero-bg: #1F3D2B;
   --hero-ink: #F7F3E8;
+  --hero-em: #F6D267;
+  --accent-text: #1F3D2B;
+  --hero-btn-bg: #E3B23C;
+  --hero-btn-ink: #1F3D2B;
   --radius: 0px;
-  --font-display: "Songti SC", "Noto Serif SC", Georgia, serif;
-  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --font-mono: "Consolas", "SFMono-Regular", monospace;
   --shadow: none;
 }
@@ -52,9 +96,13 @@
   --accent-2: #141414;
   --hero-bg: #141414;
   --hero-ink: #FFFFFF;
+  --hero-em: #00D95A;
+  --accent-text: #0B7A37;
+  --hero-btn-bg: #00D95A;
+  --hero-btn-ink: #141414;
   --radius: 0px;
-  --font-display: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
-  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --font-mono: "Consolas", "SFMono-Regular", monospace;
   --shadow: none;
 }
@@ -64,7 +112,7 @@
   --surface: #FFFDF9;
   --surface-alt: #E8E3DC;
   --ink: #4A3428;
-  --ink-soft: #8A7265;
+  --ink-soft: #7A6355;
   --line: #DDD0C4;
   --accent: #B5522E;
   --accent-ink: #FFFDF9;
@@ -72,10 +120,14 @@
   --hero-bg: linear-gradient(135deg, #F0C07B 0%, #E9A05B 45%, #A8B8C8 100%);
   --hero-ink: #4A3428;
   --radius: 18px;
-  --font-display: "Songti SC", "Noto Serif SC", Georgia, serif;
-  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --font-mono: "Consolas", "SFMono-Regular", monospace;
   --shadow: none;
+  --hero-em: #5A220D;
+  --accent-text: #994021;
+  --hero-btn-bg: #B5522E;
+  --hero-btn-ink: #FFFDF9;
 }
 
 [data-theme="mono"] {
@@ -83,7 +135,7 @@
   --surface: #F4F2EB;
   --surface-alt: #D6D3C7;
   --ink: #3D3E36;
-  --ink-soft: #747568;
+  --ink-soft: #606155;
   --line: #B7B5A8;
   --accent: #5E6253;
   --accent-ink: #F4F2EB;
@@ -91,10 +143,14 @@
   --hero-bg: #606358;
   --hero-ink: #F4F2EB;
   --radius: 2px;
-  --font-display: Georgia, "Songti SC", "Noto Serif SC", serif;
-  --font-body: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
   --font-mono: "Consolas", "SFMono-Regular", monospace;
   --shadow: none;
+  --hero-em: #F0E7D2;
+  --accent-text: #4E5244;
+  --hero-btn-bg: #F4F2EB;
+  --hero-btn-ink: #2E2C22;
 }
 
 /* 主题装饰：仅作用于 hero 与卡片角标 */

@@ -4,7 +4,7 @@
   1. 用 pydantic 校验 examples/sample-data.json
   2. 导出 schema.json（数据契约，供浏览器端与文档使用）
   3. 用 Jinja2 渲染只读示例作品集 dist/example.html
-  4. 组装可部署静态站 dist/site/（3 个页面 + assets + schema.json），并检查资源引用完整性
+  4. 组装可部署静态站 dist/site/（4 个页面 + assets + schema.json），并检查资源引用完整性与主题对比度
   5. 打包 dist/GitMeSomeIdea-site.zip
 
 用法：
@@ -29,12 +29,13 @@ except ModuleNotFoundError:  # pragma: no cover
     raise SystemExit(2)
 
 from models import SCHEMA_PATH, SAMPLE_PATH, export_schema, load_and_validate
+from audit_contrast import audit as audit_contrast
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = Path(__file__).resolve().parent
 TEMPLATES = TOOLS / "templates"
 
-SITE_PAGES = ("index.html", "resume.html", "stars.html")
+SITE_PAGES = ("index.html", "resume.html", "stars.html", "swot策划案编写.html")
 RATING_LABELS = {
     1: "探索尝试",
     2: "有产出",
@@ -121,6 +122,13 @@ def main(argv: list[str] | None = None) -> int:
             print("      -", item)
         return 1
     print("[3/5] 页面资源引用完整")
+    contrast_problems = audit_contrast()
+    if contrast_problems:
+        print("[3/5] 主题配色对比度未通过：")
+        for item in contrast_problems:
+            print("      -", item)
+        return 1
+    print("      主题配色对比度通过（5 套主题）")
 
     # 4. 渲染示例页
     example = render_example(data, dist_dir / "example.html")
