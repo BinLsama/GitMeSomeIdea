@@ -142,25 +142,54 @@ window.GMS = window.GMS || {};
     };
   };
 
+  var DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
   GMS.importJSON = async function (data) {
     if (!data || typeof data !== 'object' || (!data.profile && !data.cases)) {
       throw new Error('文件格式不正确，缺少 profile 或 cases 字段');
     }
-    await GMS.clearAll();
-    if (data.profile) await GMS.saveProfile(data.profile);
-    if (Array.isArray(data.cases)) {
-      for (var i = 0; i < data.cases.length; i++) await GMS.saveCase(data.cases[i]);
-    }
+    // 先完整归一化并校验，再以单个事务原子替换，避免中途失败清空原有数据
+    var profile = GMS.normalizeProfile(data.profile || {});
+    var cases = Array.isArray(data.cases) ? data.cases.map(GMS.normalizeCase) : [];
+    var seenCaseIds = {};
+    cases = cases.map(function (c) {
+      if (seenCaseIds[c.id]) c.id = GMS.uid('case');
+      seenCaseIds[c.id] = true;
+      return c;
+    });
+    var blobs = {};
     if (data.blobs && typeof data.blobs === 'object') {
       var ids = Object.keys(data.blobs);
-      for (var k = 0; k < ids.length; k++) await GMS.saveBlob(ids[k], data.blobs[ids[k]]);
+      if (ids.length > GMS.IMAGE_LIMIT) {
+        throw new Error('图片数量超过上限（最多 ' + GMS.IMAGE_LIMIT + ' 张），未导入');
+      }
+      var total = 0;
+      for (var i = 0; i < ids.length; i++) {
+        var k = ids[i], val = data.blobs[k];
+        if (typeof val !== 'string' || !DATA_URL_RE.test(val)) {
+          throw new Error('图片数据格式无效（' + k + '），未导入');
+        }
+        total += Math.round(val.length * 0.75);
+        blobs[k] = val;
+      }
+      if (total > GMS.IMAGE_TOTAL_BYTES) {
+        throw new Error('图片总大小超过 3MB 配额，未导入');
+      }
     }
     var theme = data.settings && data.settings.theme ? data.settings.theme : 'grid';
     if (!GMS.THEMES.some(function (t) { return t.id === theme; })) theme = 'grid';
-    await GMS.setSetting('theme', theme);
     var coverStyle = data.settings && data.settings.coverStyle ? data.settings.coverStyle : 'minimal';
     if (['minimal', 'editorial', 'vivid'].indexOf(coverStyle) < 0) coverStyle = 'minimal';
-    await GMS.setSetting('coverStyle', coverStyle);
+
+    await GMS.open();
+    var t = db.transaction(STORES, 'readwrite');
+    STORES.forEach(function (name) { t.objectStore(name).clear(); });
+    t.objectStore('profile').put(Object.assign({ id: 'main' }, profile));
+    cases.forEach(function (c) { t.objectStore('cases').put(c); });
+    Object.keys(blobs).forEach(function (k) { t.objectStore('blobs').put({ id: k, dataUrl: blobs[k] }); });
+    t.objectStore('settings').put({ key: 'theme', value: theme });
+    t.objectStore('settings').put({ key: 'coverStyle', value: coverStyle });
+    await txDone(t);
   };
 
   GMS.loadSample = async function () {

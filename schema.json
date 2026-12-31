@@ -4,11 +4,13 @@
       "properties": {
         "city": {
           "default": "",
+          "maxLength": 80,
           "title": "City",
           "type": "string"
         },
         "detail": {
           "default": "",
+          "maxLength": 200,
           "title": "Detail",
           "type": "string"
         }
@@ -20,21 +22,25 @@
       "properties": {
         "email": {
           "default": "",
+          "maxLength": 120,
           "title": "Email",
           "type": "string"
         },
         "phone": {
           "default": "",
+          "maxLength": 120,
           "title": "Phone",
           "type": "string"
         },
         "wechat": {
           "default": "",
+          "maxLength": 120,
           "title": "Wechat",
           "type": "string"
         },
         "website": {
           "default": "",
+          "maxLength": 200,
           "title": "Website",
           "type": "string"
         }
@@ -46,16 +52,19 @@
       "properties": {
         "school": {
           "default": "",
+          "maxLength": 120,
           "title": "School",
           "type": "string"
         },
         "major": {
           "default": "",
+          "maxLength": 120,
           "title": "Major",
           "type": "string"
         },
         "period": {
           "default": "",
+          "maxLength": 80,
           "title": "Period",
           "type": "string"
         }
@@ -67,6 +76,7 @@
       "properties": {
         "id": {
           "default": "",
+          "maxLength": 80,
           "title": "Id",
           "type": "string"
         },
@@ -82,16 +92,19 @@
         },
         "org": {
           "default": "",
+          "maxLength": 120,
           "title": "Org",
           "type": "string"
         },
         "role": {
           "default": "",
+          "maxLength": 120,
           "title": "Role",
           "type": "string"
         },
         "summary": {
           "default": "",
+          "maxLength": 5000,
           "title": "Summary",
           "type": "string"
         }
@@ -104,21 +117,25 @@
       "properties": {
         "name": {
           "default": "",
+          "maxLength": 80,
           "title": "Name",
           "type": "string"
         },
         "alias": {
           "default": "",
+          "maxLength": 80,
           "title": "Alias",
           "type": "string"
         },
         "direction": {
           "default": "",
+          "maxLength": 120,
           "title": "Direction",
           "type": "string"
         },
         "headline": {
           "default": "",
+          "maxLength": 300,
           "title": "Headline",
           "type": "string"
         },
@@ -140,14 +157,15 @@
         },
         "avatar": {
           "default": "",
+          "maxLength": 80,
           "title": "Avatar",
           "type": "string"
         },
         "photos": {
-          "default": [],
           "items": {
             "type": "string"
           },
+          "maxItems": 10,
           "title": "Photos",
           "type": "array"
         },
@@ -162,18 +180,18 @@
           "type": "string"
         },
         "skills": {
-          "default": [],
           "items": {
             "type": "string"
           },
+          "maxItems": 100,
           "title": "Skills",
           "type": "array"
         },
         "experiences": {
-          "default": [],
           "items": {
             "$ref": "#/$defs/Experience"
           },
+          "maxItems": 100,
           "title": "Experiences",
           "type": "array"
         },
@@ -222,11 +240,13 @@
       "properties": {
         "id": {
           "default": "",
+          "maxLength": 80,
           "title": "Id",
           "type": "string"
         },
         "title": {
           "default": "",
+          "maxLength": 150,
           "title": "Title",
           "type": "string"
         },
@@ -248,38 +268,42 @@
           "type": "integer"
         },
         "tags": {
-          "default": [],
           "items": {
             "type": "string"
           },
+          "maxItems": 50,
           "title": "Tags",
           "type": "array"
         },
         "s": {
           "default": "",
+          "maxLength": 20000,
           "title": "S",
           "type": "string"
         },
         "t": {
           "default": "",
+          "maxLength": 20000,
           "title": "T",
           "type": "string"
         },
         "a": {
           "default": "",
+          "maxLength": 20000,
           "title": "A",
           "type": "string"
         },
         "r": {
           "default": "",
+          "maxLength": 20000,
           "title": "R",
           "type": "string"
         },
         "images": {
-          "default": [],
           "items": {
             "type": "string"
           },
+          "maxItems": 10,
           "title": "Images",
           "type": "array"
         }
@@ -292,6 +316,8 @@
   "properties": {
     "schemaVersion": {
       "default": 1,
+      "maximum": 100,
+      "minimum": 1,
       "title": "Schemaversion",
       "type": "integer"
     },
@@ -332,10 +358,10 @@
       }
     },
     "cases": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/StarCase"
       },
+      "maxItems": 200,
       "title": "Cases",
       "type": "array"
     },

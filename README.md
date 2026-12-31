@@ -109,8 +109,8 @@ GitMeSomeIdea/
 
 ## 路线
 
-- 当前版本：三页面 UI、按钮反馈、5 套模板切换、IndexedDB 读写、JSON 导入导出、带 5 套主题样式与可选封面的打印导出 PDF（A4 分页）；`tools/` 下已具备 pydantic Schema 导出、Jinja2 离线构建与 `dist/site` + ZIP 打包。
-- 后续版本：`pdf-lib` 直出 PDF（替代打印另存）、三岗位内容模板（策划 / 产品 / 实施各自的文案骨架与词库）、GitHub Actions 自动构建发布。
+- 当前版本：四页面（自我介绍 / 简历 / STAR / 策划案快速编写）、5 套模板切换与 WCAG 对比度检查、普惠体 3.0 本地子集、极简提案页面颜色、3 套简历版式与 3 套封面、整体导出 PDF 与数字增强、JSON 导入导出与本地配额管理；`tools/` 下已具备 pydantic Schema 导出、Jinja2 离线构建、对比度审计、WorkBuddy 一键发布与 `dist/site` + ZIP 打包。
+- 后续版本：`pdf-lib` 直出 PDF（替代打印另存）、三岗位内容模板（策划 / 产品 / 实施各自的文案骨架与词库）、GitHub Actions 自动构建发布、策划案纳入整体导出。
 
 ## License
 

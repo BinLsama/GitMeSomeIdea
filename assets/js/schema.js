@@ -151,6 +151,7 @@ window.GMS = window.GMS || {};
       resumeStyle: (p.resumeStyle === 'magazine' || p.resumeStyle === 'serif') ? p.resumeStyle : 'classic',
       skills: Array.isArray(p.skills) ? p.skills.map(String) : [],
       experiences: Array.isArray(p.experiences) ? p.experiences.map(function (x) {
+        x = x && typeof x === 'object' ? x : {};
         return {
           id: String(x.id || GMS.uid('exp')), start: String(x.start || ''), end: String(x.end || ''),
           org: String(x.org || ''), role: String(x.role || ''), summary: String(x.summary || '')
@@ -161,7 +162,8 @@ window.GMS = window.GMS || {};
   };
 
   GMS.normalizeCase = function (raw) {
-    var x = raw || {}, rating = Number(x.rating);
+    var x = raw && typeof raw === 'object' ? raw : {};
+    var rating = typeof x.rating === 'boolean' ? NaN : Number(x.rating);
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) rating = 3;
     return {
       id: String(x.id || GMS.uid('case')),
@@ -174,18 +176,21 @@ window.GMS = window.GMS || {};
   };
 
   GMS.validateProfile = function (p) {
+    p = p || {};
+    var c = p.contact || {};
     var errs = [];
-    if (!p.name.trim()) errs.push('称呼');
-    if (!p.contact.email.trim() && !p.contact.phone.trim() && !p.contact.wechat.trim()) errs.push('至少一项联系方式');
+    if (!String(p.name || '').trim()) errs.push('称呼');
+    if (!String(c.email || '').trim() && !String(c.phone || '').trim() && !String(c.wechat || '').trim()) errs.push('至少一项联系方式');
     return errs;
   };
 
   GMS.validateCase = function (c) {
+    c = c || {};
     var errs = [];
-    if (!c.title.trim()) errs.push('项目标题');
+    if (!String(c.title || '').trim()) errs.push('项目标题');
     if (!c.start) errs.push('起始时间');
     ['s', 't', 'a', 'r'].forEach(function (k) {
-      if (!c[k].trim()) errs.push(k.toUpperCase());
+      if (!String(c[k] || '').trim()) errs.push(k.toUpperCase());
     });
     return errs;
   };

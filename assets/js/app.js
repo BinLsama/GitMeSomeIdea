@@ -49,6 +49,16 @@ window.GMS = window.GMS || {};
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
   };
 
+  var confirmQueue = [];
+  function pumpConfirm() {
+    if (confirmResolve || !confirmQueue.length) return;
+    var item = confirmQueue.shift();
+    confirmResolve = item.resolve;
+    document.getElementById('confirmTitle').textContent = item.title;
+    document.getElementById('confirmText').textContent = item.text;
+    document.getElementById('confirmOk').textContent = item.okText;
+    veilEl.classList.add('open');
+  }
   function closeConfirm(result) {
     veilEl.classList.remove('open');
     if (confirmResolve) {
@@ -56,22 +66,22 @@ window.GMS = window.GMS || {};
       confirmResolve = null;
       fn(result);
     }
+    pumpConfirm();
   }
 
   GMS.confirm = function (title, text, okText) {
     ensureUI();
-    document.getElementById('confirmTitle').textContent = title;
-    document.getElementById('confirmText').textContent = text;
-    document.getElementById('confirmOk').textContent = okText || '确认';
-    veilEl.classList.add('open');
-    return new Promise(function (resolve) { confirmResolve = resolve; });
+    return new Promise(function (resolve) {
+      confirmQueue.push({ title: title, text: text, okText: okText || '确认', resolve: resolve });
+      pumpConfirm();
+    });
   };
 
   GMS.applyTheme = async function (theme) {
     var valid = GMS.THEMES.some(function (t) { return t.id === theme; });
     var id = valid ? theme : 'grid';
     document.documentElement.setAttribute('data-theme', id);
-    await GMS.setSetting('theme', id);
+    try { await GMS.setSetting('theme', id); } catch (e) {}
     document.querySelectorAll('[data-theme-pick]').forEach(function (card) {
       card.classList.toggle('active', card.getAttribute('data-theme-pick') === id);
     });
@@ -102,8 +112,9 @@ window.GMS = window.GMS || {};
   };
 
   /* ---------- 数字：K / W / M 自动转换 + 位数分级加粗 ---------- */
+  /* 向下截断到 1 位小数，避免 9999→10K、999999→100W 这类进位误读 */
   function trimNum(v) {
-    return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+    return (Math.trunc(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
   }
 
   function levelOf(numVal) {
@@ -116,14 +127,16 @@ window.GMS = window.GMS || {};
     if (!isFinite(n)) return { text: String(value), level: 1 };
     var abs = Math.abs(n);
     var text;
-    if (abs >= 1e6) text = trimNum(n / 1e6) + 'M';
+    if (abs >= 1e9) text = trimNum(n / 1e9) + 'G';
+    else if (abs >= 1e6) text = trimNum(n / 1e6) + 'M';
     else if (abs >= 1e4) text = trimNum(n / 1e4) + 'W';
     else if (abs >= 1e3) text = trimNum(n / 1e3) + 'K';
     else text = String(n);
     return { text: text, level: levelOf(n) };
   };
 
-  var NUM_RE = /(\d{4})-(\d{1,2})(?:-(\d{1,2}))?|(\d[\d,]*(?:\.\d+)?)(\s*%)?/g;
+  /* 手机号 / 电话号整体保留，避免被数字转换拆包或改写 */
+  var NUM_RE = /(1[3-9]\d{9}|\d{3,4}-\d{7,8}|\d{3,4}-\d{3,4}-\d{4})|(\d{4})-(\d{1,2})(?:-(\d{1,2}))?|(\d[\d,]*(?:\.\d+)?)(\s*%)?/g;
 
   function transformTextNode(node) {
     var text = node.nodeValue;
@@ -132,20 +145,21 @@ window.GMS = window.GMS || {};
     NUM_RE.lastIndex = 0;
     while ((m = NUM_RE.exec(text)) !== null) {
       if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-      var isDate = m[1] !== undefined;
-      var rawNum = isDate ? m[0] : m[4];
-      var pct = !isDate && !!m[5];
+      var isPhone = m[1] !== undefined;
+      var isDate = m[2] !== undefined;
+      var rawNum = isPhone ? m[1] : (isDate ? m[0] : m[5]);
+      var pct = !isDate && !isPhone && !!m[6];
       var numVal = Number(rawNum.replace(/,/g, ''));
       var level = isFinite(numVal) ? levelOf(numVal) : 1;
       var outText = rawNum;
-      var isYear = !isDate && !pct && String(Math.floor(numVal)).length === 4 && numVal >= 1900 && numVal <= 2100;
-      if (!isDate && !pct && !isYear && isFinite(numVal) && Math.abs(numVal) >= 1000) {
+      var isYear = !isDate && !isPhone && !pct && String(Math.floor(numVal)).length === 4 && numVal >= 1900 && numVal <= 2100;
+      if (!isDate && !isPhone && !pct && !isYear && isFinite(numVal) && Math.abs(numVal) >= 1000) {
         outText = GMS.formatNumber(numVal).text;
       }
       var span = document.createElement('span');
       span.className = 'num num-lv' + level;
       span.setAttribute('data-raw', rawNum);
-      span.textContent = outText + (pct ? m[5] : '');
+      span.textContent = outText + (pct ? m[6] : '');
       frag.appendChild(span);
       last = m.index + m[0].length;
       changed++;
@@ -182,6 +196,12 @@ window.GMS = window.GMS || {};
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
+  }
+
+  function safeFileName(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+      .replace(/\.{2,}/g, '_').replace(/^\.+/, '').trim().slice(0, 80) || '作品集';
   }
 
   GMS.buildExportAllHTML = async function (opts) {
@@ -236,7 +256,7 @@ window.GMS = window.GMS || {};
         });
         var imgs = (c.images || []).filter(function (k) { return blobs[k]; });
         if (imgs.length) {
-          html += '<div class="ps-imgs">' + imgs.map(function (k) { return '<img src="' + blobs[k] + '" alt="凭证图">'; }).join('') + '</div>';
+          html += '<div class="ps-imgs">' + imgs.map(function (k) { return '<img src="' + esc(blobs[k]) + '" alt="凭证图">'; }).join('') + '</div>';
         }
         html += '</div>';
       });
@@ -272,9 +292,6 @@ window.GMS = window.GMS || {};
     var close = function () { veil.classList.remove('open'); };
     document.getElementById('exAllCancel').addEventListener('click', close);
     veil.addEventListener('click', function (e) { if (e.target === veil) close(); });
-    document.getElementById('exCoverStyle').addEventListener('change', function () {
-      GMS.setSetting('coverStyle', this.value).catch(function () {});
-    });
     document.getElementById('exAllGo').addEventListener('click', async function () {
       var opts = {
         cover: document.getElementById('exCover').checked,
@@ -286,9 +303,18 @@ window.GMS = window.GMS || {};
       if (!opts.cover && !opts.resume && !opts.stars) { GMS.toast('请至少勾选一个版面'); return; }
       close();
       try {
+        // 仅在确认导出时持久化版式选择，点「取消」不改变原有设置
+        try {
+          await GMS.setSetting('coverStyle', opts.coverStyle);
+          var p = await GMS.getProfile();
+          if (p && p.resumeStyle !== opts.resumeStyle) {
+            p.resumeStyle = opts.resumeStyle;
+            await GMS.saveProfile(p);
+          }
+        } catch (e) {}
         var html = await GMS.buildExportAllHTML(opts);
         var profile = await GMS.getProfile();
-        GMS.printSheet(html, ((profile && profile.name) || '作品集') + '-作品集-' + GMS.todayStr());
+        GMS.printSheet(html, safeFileName((profile && profile.name) || '作品集') + '-作品集-' + GMS.todayStr());
         GMS.toast('已打开打印面板：选「另存为 PDF」，勾选「背景图形」，取消「页眉和页脚」');
       } catch (e) { GMS.toast('导出失败：' + e.message); }
     });
@@ -369,7 +395,7 @@ window.GMS = window.GMS || {};
       btn.addEventListener('click', async function () {
         try {
           var data = await GMS.exportJSON();
-          GMS.download('GitMeSomeIdea-data-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 2));
+          GMS.download('GitMeSomeIdea-data-' + GMS.todayStr() + '.json', JSON.stringify(data, null, 2));
           GMS.toast('已导出 JSON 备份，请自行保管下载文件');
         } catch (e) { GMS.toast('导出失败：' + e.message); }
       });
@@ -419,7 +445,10 @@ window.GMS = window.GMS || {};
         bindCommon();
         callback();
       }).catch(function (e) {
-        GMS.toast('本地存储不可用：' + e.message);
+        GMS.toast('本地存储不可用：' + e.message + '（仅可浏览，无法保存数据）');
+        ensureUI();
+        bindCommon();
+        try { callback && callback(); } catch (err) {}
       });
     }
     if (document.readyState === 'loading') {

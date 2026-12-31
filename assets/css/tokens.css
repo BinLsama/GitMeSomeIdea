@@ -27,7 +27,8 @@
 }
 
 :root {
-  --font-sans: "Alibaba PuHuiTi 3.0", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 普惠体为 GB2312 子集，生僻字 / 繁体 / 符号由后续系统字体栈自动回退 */
+  --font-sans: "Alibaba PuHuiTi 3.0", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Segoe UI", sans-serif;
   /* 语义色：危险操作 + SWOT 四色（跨主题保持一致，彼此色相拉开） */
   --danger: #B23A32;
   --danger-soft: #F3E1DE;

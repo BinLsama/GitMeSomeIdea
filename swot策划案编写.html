@@ -332,7 +332,15 @@ const PROGRESS_LEVELS = [
 let history = [];
 let activeId = null;
 
-function today(){ return new Date().toISOString().slice(0, 10); }
+function today(){
+  if (window.GMS && GMS.todayStr) return GMS.todayStr();
+  const d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function safeNum(v){ const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; }
+function safeFileName(s){
+  return String(s || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/\.{2,}/g, '_').replace(/^\.+/, '').trim().slice(0, 80) || 'plan';
+}
 function uid(){
   let id;
   do { id = 'n' + (state.seq++); } while (state.nodes.some(n => n.id === id));
@@ -354,7 +362,7 @@ function newNode(){
 
 function normalizeState(raw){
   const s = raw && typeof raw === 'object' ? raw : {};
-  const list = Array.isArray(s.nodes) ? s.nodes : [];
+  const list = Array.isArray(s.nodes) ? s.nodes.filter(n => n && typeof n === 'object') : [];
   let localSeq = 1;
   const nodes = list.map(n => {
     const id = String(n.id || ('n' + (localSeq++)));
@@ -370,8 +378,8 @@ function normalizeState(raw){
         S: String((n.swot && n.swot.S) || ''), W: String((n.swot && n.swot.W) || ''),
         O: String((n.swot && n.swot.O) || ''), T: String((n.swot && n.swot.T) || '')
       },
-      effort: { people: Number((n.effort && n.effort.people) || 0), amount: Number((n.effort && n.effort.amount) || 0), unit: (n.effort && n.effort.unit) === 'hour' ? 'hour' : 'day' },
-      quant:  { people: Number((n.quant && n.quant.people) || 0),  amount: Number((n.quant && n.quant.amount) || 0),  unit: (n.quant && n.quant.unit) === 'hour' ? 'hour' : 'day' },
+      effort: { people: safeNum(n.effort && n.effort.people), amount: safeNum(n.effort && n.effort.amount), unit: (n.effort && n.effort.unit) === 'hour' ? 'hour' : 'day' },
+      quant:  { people: safeNum(n.quant && n.quant.people),  amount: safeNum(n.quant && n.quant.amount),  unit: (n.quant && n.quant.unit) === 'hour' ? 'hour' : 'day' },
       target: String(n.target || ''),
       remark: String(n.remark || '')
     };
@@ -392,9 +400,9 @@ function normalizeState(raw){
 /* ---------- 人天换算（默认 8h 工作日，可切换 24h 自然日） ---------- */
 function hoursPerDay(){ return state.meta.hoursPerDay === 24 ? 24 : 8; }
 function toPersonDays(people, amount, unit){
-  const p = Number(people) || 0;
-  const a = Number(amount) || 0;
-  return unit === 'hour' ? p * a / hoursPerDay() : p * a;
+  const p = safeNum(people), a = safeNum(amount);
+  const pd = unit === 'hour' ? p * a / hoursPerDay() : p * a;
+  return Number.isFinite(pd) ? pd : 0;
 }
 function fmtPD(people, amount, unit){
   const pd = toPersonDays(people, amount, unit);
@@ -521,7 +529,7 @@ function bindCard(el, node){
     const f = e.target.dataset.f;
     if (!f) return;
     const [g, k] = f.split('.');
-    if (k !== undefined) node[g][k] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
+    if (k !== undefined) node[g][k] = e.target.type === 'number' ? safeNum(e.target.value) : e.target.value;
     else node[g] = e.target.value;
     if (e.target.classList.contains('auto-grow')) autoGrow(e.target);
     refreshDerived(el, node);
@@ -745,9 +753,9 @@ function stats(){
     const p = toPersonDays(n.effort.people, n.effort.amount, n.effort.unit);
     const a = toPersonDays(n.quant.people, n.quant.amount, n.quant.unit);
     plan += p; actual += a;
-    return { n, p, a, rate: p > 0 ? a / p : 0 };
+    return { n, p, a, rate: p > 0 && Number.isFinite(a / p) ? a / p : 0 };
   });
-  return { plan, actual, rows, rate: plan > 0 ? actual / plan : 0 };
+  return { plan, actual, rows, rate: plan > 0 && Number.isFinite(actual / plan) ? actual / plan : 0 };
 }
 
 function renderReview(){
@@ -789,8 +797,8 @@ function renderReview(){
       ${rows.map(r => `
         <div class="col" title="${esc(r.n.title || '')}：计划 ${trim(r.p)} 人天 / 实际 ${trim(r.a)} 人天">
           <div class="pair">
-            <div class="bar"><b>${trim(r.p)}</b><i class="p" style="height:${Math.max(r.p / maxPD * 100, 2)}%"></i></div>
-            <div class="bar"><b>${trim(r.a)}</b><i class="a" style="height:${Math.max(r.a / maxPD * 100, 2)}%"></i></div>
+            <div class="bar"><b>${trim(r.p)}</b><i class="p" style="height:${Math.min(100, Math.max(r.p / maxPD * 100, 2))}%"></i></div>
+            <div class="bar"><b>${trim(r.a)}</b><i class="a" style="height:${Math.min(100, Math.max(r.a / maxPD * 100, 2))}%"></i></div>
           </div>
           <span>${esc(r.n.title || '未命名')}</span>
         </div>`).join('')}
@@ -1004,7 +1012,12 @@ let saveTimer;
 function saveLocal(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) {
+      const failEl = document.getElementById('saveStatus');
+      if (failEl) failEl.textContent = '保存失败 · 本地存储不可用';
+      return;
+    }
     const d = new Date();
     const stamp = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     const el = document.getElementById('saveStatus');
@@ -1015,7 +1028,9 @@ function loadLocal(){
   try {
     const s = localStorage.getItem(STORE_KEY);
     if (s){ state = normalizeState(JSON.parse(s)); return true; }
-  } catch (e) {}
+  } catch (e) {
+    toast('本地保存的数据损坏，已载入示例模板');
+  }
   return false;
 }
 
@@ -1023,7 +1038,7 @@ function exportJSON(){
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (state.meta.title || 'plan') + '.json';
+  a.download = safeFileName(state.meta.title) + '.json';
   a.click();
   toast('已导出 JSON 备份');
 }

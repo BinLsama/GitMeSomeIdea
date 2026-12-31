@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Literal
 
 try:
-    from pydantic import BaseModel, Field, field_validator
+    from pydantic import BaseModel, Field, field_validator, model_validator
 except ModuleNotFoundError:  # pragma: no cover
     sys.stderr.write("缺少依赖：请先执行  pip install -r requirements.txt\n")
     raise SystemExit(2)
@@ -25,83 +26,111 @@ SAMPLE_PATH = ROOT / "examples" / "sample-data.json"
 SCHEMA_VERSION = 1
 THEME_IDS = ("grid", "editorial", "pulse", "sunrise", "mono")
 MONTH_PATTERN = r"^(\d{4}-\d{2})?$"
+BLOB_DATA_URL = re.compile(r"^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$")
+MAX_BLOB_CHARS = 4_200_000  # base64 约 3MB
 
 
-def _check_month(value: str, field_name: str) -> str:
+def _check_month(value: str | None, field_name: str) -> str:
     value = (value or "").strip()
-    if value and not (len(value) == 7 and value[4] == "-" and value[:4].isdigit() and value[5:].isdigit()):
-        raise ValueError(f"{field_name} 需为 YYYY-MM 格式或留空，收到：{value!r}")
+    if value:
+        if not (len(value) == 7 and value[4] == "-" and value[:4].isdigit() and value[5:].isdigit()):
+            raise ValueError(f"{field_name} 需为 YYYY-MM 格式或留空，收到：{value!r}")
+        year, month = int(value[:4]), int(value[5:])
+        if not (1900 <= year <= 2100 and 1 <= month <= 12):
+            raise ValueError(f"{field_name} 年月超出有效范围（1900-01 ~ 2100-12），收到：{value!r}")
     return value
 
 
 class Contact(BaseModel):
-    email: str = ""
-    phone: str = ""
-    wechat: str = ""
-    website: str = ""
+    email: str = Field(default="", max_length=120)
+    phone: str = Field(default="", max_length=120)
+    wechat: str = Field(default="", max_length=120)
+    website: str = Field(default="", max_length=200)
 
 
 class Address(BaseModel):
-    city: str = ""
-    detail: str = ""
+    city: str = Field(default="", max_length=80)
+    detail: str = Field(default="", max_length=200)
 
 
 class Experience(BaseModel):
-    id: str = ""
+    id: str = Field(default="", max_length=80)
     start: str = ""
     end: str = ""
-    org: str = ""
-    role: str = ""
-    summary: str = ""
+    org: str = Field(default="", max_length=120)
+    role: str = Field(default="", max_length=120)
+    summary: str = Field(default="", max_length=5000)
+
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def _none_to_empty(cls, v):
+        return "" if v is None else v
 
     @field_validator("start", "end")
     @classmethod
     def _month(cls, v: str, info) -> str:
         return _check_month(v, info.field_name)
 
+    @model_validator(mode="after")
+    def _check_range(self):
+        if self.start and self.end and self.end < self.start:
+            raise ValueError("结束时间不能早于起始时间")
+        return self
+
 
 class Education(BaseModel):
-    school: str = ""
-    major: str = ""
-    period: str = ""
+    school: str = Field(default="", max_length=120)
+    major: str = Field(default="", max_length=120)
+    period: str = Field(default="", max_length=80)
 
 
 class Profile(BaseModel):
     """个人简历介绍（页面 2）。"""
 
-    name: str = ""
-    alias: str = ""
-    direction: str = ""
-    headline: str = ""
+    name: str = Field(default="", max_length=80)
+    alias: str = Field(default="", max_length=80)
+    direction: str = Field(default="", max_length=120)
+    headline: str = Field(default="", max_length=300)
     contact: Contact = Contact()
     address: Address = Address()
-    avatar: str = ""  # 证件照 blob key（通常为 'avatar'）
-    photos: list[str] = []  # 工作 / 现场照片 blob key 列表
+    avatar: str = Field(default="", max_length=80)  # 证件照 blob key（通常为 'avatar'）
+    photos: list[str] = Field(default_factory=list, max_length=10)  # 工作 / 现场照片 blob key 列表
     resumeStyle: Literal["classic", "magazine", "serif"] = "classic"
-    skills: list[str] = []
-    experiences: list[Experience] = []
+    skills: list[str] = Field(default_factory=list, max_length=100)
+    experiences: list[Experience] = Field(default_factory=list, max_length=100)
     education: Education = Education()
 
 
 class StarCase(BaseModel):
     """STAR 案例（页面 3）。rating 为五档自我评估：1 探索尝试 … 5 可复用方法论。"""
 
-    id: str = ""
-    title: str = ""
+    id: str = Field(default="", max_length=80)
+    title: str = Field(default="", max_length=150)
     start: str = ""
     end: str = ""  # 留空表示「至今」
     rating: int = Field(default=3, ge=1, le=5)
-    tags: list[str] = []
-    s: str = ""
-    t: str = ""
-    a: str = ""
-    r: str = ""
-    images: list[str] = []
+    tags: list[str] = Field(default_factory=list, max_length=50)
+    s: str = Field(default="", max_length=20000)
+    t: str = Field(default="", max_length=20000)
+    a: str = Field(default="", max_length=20000)
+    r: str = Field(default="", max_length=20000)
+    images: list[str] = Field(default_factory=list, max_length=10)
+
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def _none_to_empty(cls, v):
+        return "" if v is None else v
 
     @field_validator("start", "end")
     @classmethod
     def _month(cls, v: str, info) -> str:
         return _check_month(v, info.field_name)
+
+    @model_validator(mode="after")
+    def _check_range(self):
+        if self.start and self.end and self.end < self.start:
+            raise ValueError("结束时间不能早于起始时间")
+        return self
 
 
 class Settings(BaseModel):
@@ -112,11 +141,23 @@ class Settings(BaseModel):
 class Portfolio(BaseModel):
     """浏览器 IndexedDB / 导出 JSON 的完整数据结构。"""
 
-    schemaVersion: int = SCHEMA_VERSION
+    schemaVersion: int = Field(default=SCHEMA_VERSION, ge=1, le=100)
     settings: Settings = Settings()
     profile: Profile = Profile()
-    cases: list[StarCase] = []
+    cases: list[StarCase] = Field(default_factory=list, max_length=200)
     blobs: dict[str, str] = {}  # 图片 key → dataURL（仅导出 JSON 时出现）
+
+    @field_validator("blobs")
+    @classmethod
+    def _check_blobs(cls, v: dict[str, str]) -> dict[str, str]:
+        if len(v) > 10:
+            raise ValueError("图片数量不能超过 10 张")
+        for key, data in v.items():
+            if not BLOB_DATA_URL.match(data):
+                raise ValueError(f"图片数据格式无效（需为 image dataURL）：{key}")
+            if len(data) > MAX_BLOB_CHARS:
+                raise ValueError(f"图片体积超过 3MB 配额：{key}")
+        return v
 
 
 def export_schema(out_path: Path = SCHEMA_PATH) -> Path:
