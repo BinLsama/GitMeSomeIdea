@@ -94,8 +94,6 @@ GitMeSomeIdea/
 │   └── templates/example.html.j2
 ├── examples/sample-data.json  # 脱敏示例数据
 ├── requirements.txt       # pydantic / jinja2
-├── DEPLOY.7z              # 加密的推送指南（口令向维护者索取）
-├── MEMORY.7z              # 加密的 Agent 记忆文件
 ├── LICENSE                # MIT
 └── .nojekyll
 ```
